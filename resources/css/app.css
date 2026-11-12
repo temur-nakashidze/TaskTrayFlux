@@ -1,39 +1,24 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@100..900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Geist+Mono:ital,wght@0,100..900;1,100..900&family=Geist:ital,wght@0,100..900;1,100..900&&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&family=Share+Tech+Mono&display=swap");
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @import "../../vendor/livewire/flux/dist/flux.css";
 @import "./themes.css";
 
 @source '../views';
+@source '../../app/Modules/Task/resources/views/**/*.blade.php';
+@source '../../app/Modules/Notes/resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
 @custom-variant dark (&:where(.dark, .dark *));
 :root {
-    --board-bg: var(--color-zinc-50);
+    --board-bg: #edecee;
 }
 .dark {
-    --board-bg: var(--color-zinc-900);
-}
-
-@media (min-width: 64rem) {
-    .sidebar-no-resize[data-flux-sidebar-collapsed-desktop] {
-        cursor: default !important;
-    }
-
-    ui-sidebar[data-flux-sidebar-collapsed-desktop] .sidebar-collapse-toggle {
-        opacity: 0 !important;
-        pointer-events: none;
-    }
-
-    ui-sidebar[data-flux-sidebar-collapsed-desktop]
-        .group\/sidebar-logo:hover
-        .sidebar-collapse-toggle {
-        opacity: 1 !important;
-        pointer-events: auto;
-    }
+    --board-bg: #1a181b;
 }
 
 html:not(.transitions-ready) *,
@@ -45,7 +30,7 @@ html:not(.transitions-ready) *::after {
 @theme {
     --tracking-snug-wide: 0.0115em;
     --text-base: 14px; /* 14px */
-    --font-display: "Geist Mono", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Roboto Slab", ui-sans-serif, system-ui, sans-serif;
     --font-sans:
         "Geist", "Noto Sans Georgian", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Geist Mono", ui-monospace, monospace;
@@ -87,7 +72,7 @@ select:focus[data-flux-control] {
 input[data-flux-control],
 textarea[data-flux-control],
 select[data-flux-control] {
-    @apply inset-shadow-sm inset-shadow-zinc-700/5 shadow-zinc-700/5;
+    @apply inset-shadow-sm inset-shadow-zinc-700/10 dark:inset-shadow-zinc-950/20 shadow-zinc-700/2 rounded-sm!;
 }
 
 [data-flux-button] {
@@ -107,7 +92,7 @@ html.transitions-ready [data-flux-button] [data-flux-icon] {
 
 @layer components {
     [data-flux-button] [data-flux-icon] {
-        @apply opacity-90;
+        @apply opacity-80;
     }
     [data-flux-button]:hover [data-flux-icon] {
         @apply opacity-100;
@@ -153,6 +138,26 @@ html.transitions-ready [data-flux-button] [data-flux-icon] {
 
 [data-flux-modal] dialog {
     @apply backdrop:bg-zinc-900/30 dark:backdrop:bg-black/50 backdrop:backdrop-blur-xs;
+}
+
+[data-flux-card][data-flux-card-size="xs"] {
+    @apply rounded-xs!;
+}
+
+[data-flux-card][data-flux-card-size="sm"] {
+    @apply rounded-sm!;
+}
+
+[data-flux-card][data-flux-card-size="md"] {
+    @apply rounded-md!;
+}
+
+[data-flux-card][data-flux-card-size="lg"] {
+    @apply rounded-lg!;
+}
+
+[data-flux-card] {
+    @apply rounded-md!;
 }
 
 @starting-style {

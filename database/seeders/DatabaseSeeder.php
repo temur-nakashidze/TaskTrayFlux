@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\Cut;
-use App\Models\Project;
-use App\Models\Tag;
-use App\Models\Task;
-use App\Models\Tray;
 use App\Models\User;
+use App\Modules\Task\Models\Cut;
+use App\Modules\Task\Models\Project;
+use App\Modules\Task\Models\Tag;
+use App\Modules\Task\Models\Task;
+use App\Modules\Task\Models\Tray;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 

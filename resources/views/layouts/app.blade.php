@@ -1,5 +1,6 @@
 <x-layouts::app.sidebar :title="$title ?? null">
-    <flux:main class="bg-zinc-50/60 dark:bg-zinc-900 lg:p-6! ml-0! border-l border-zinc-200/60 dark:border-zinc-800/60">
+    <flux:main inset
+        class="bg-zinc-50/50 dark:bg-zinc-900 pt-0! px-8! pb-8! border-zinc-200/60 dark:border-zinc-800/60 shadow-none! rounded-lg!">
         {{ $slot }}
     </flux:main>
 </x-layouts::app.sidebar>

@@ -1,11 +1,11 @@
 <?php
 
-use App\Enums\TagColor;
-use App\Models\Project;
-use App\Models\Tag;
-use App\Models\Task;
-use App\Models\Tray;
 use App\Models\User;
+use App\Modules\Task\Enums\TagColor;
+use App\Modules\Task\Models\Project;
+use App\Modules\Task\Models\Tag;
+use App\Modules\Task\Models\Task;
+use App\Modules\Task\Models\Tray;
 use Livewire\Livewire;
 
 test('the sidebar tag manager lists only the signed-in users tags', function () {
@@ -15,7 +15,7 @@ test('the sidebar tag manager lists only the signed-in users tags', function () 
 
     $this->actingAs($user);
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->assertSee('Tags')
         ->assertSee('Personal')
         ->assertDontSee('Private')
@@ -35,7 +35,7 @@ test('users can create a tag from the sidebar', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->call('startAdding')
         ->assertSee('Default')
         ->assertSee('Rose')
@@ -56,7 +56,7 @@ test('users cannot create a duplicate tag name', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->set('newTagName', 'Planning')
         ->call('createTag')
         ->assertHasErrors(['newTagName' => 'unique']);
@@ -70,7 +70,7 @@ test('users can rename and recolor their tags', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->call('editTag', $tag->id)
         ->set('tagName', 'New name')
         ->set('tagColor', TagColor::Rose->value)
@@ -88,7 +88,7 @@ test('users cannot rename a tag to a name already in use', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->call('editTag', $tag->id)
         ->set('tagName', 'Taken')
         ->call('updateTag')
@@ -105,7 +105,7 @@ test('deleting a tag removes it from the task and soft deletes the tag', functio
 
     $this->actingAs($user);
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->call('confirmDelete', $tag->id)
         ->call('deleteTag')
         ->assertDispatched('tags-updated');
@@ -123,11 +123,11 @@ test('tag actions cannot access another users tags', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->call('editTag', $otherTag->id)
         ->assertNotFound();
 
-    Livewire::test('sidebar.tags')
+    Livewire::test('task::components.sidebar.tags')
         ->call('confirmDelete', $otherTag->id)
         ->assertNotFound();
 });
@@ -141,7 +141,7 @@ test('task entry restores a deleted tag when creating a new task with it', funct
 
     $this->actingAs($user);
 
-    Livewire::test('project.trays', ['owner' => $project])
+    Livewire::test('task::components.project.trays', ['owner' => $project])
         ->call('addTask', $tray->id, 'A tagged task', [['id' => null, 'name' => 'Reused tag']])
         ->assertDispatched('tags-updated');
 

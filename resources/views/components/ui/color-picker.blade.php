@@ -1,5 +1,7 @@
 @props([
     'value' => null,
+    'size' => 'base',
+    'square' => false,
     'colors' => [
         'slate' => 'bg-slate-500',
         'red' => 'bg-red-500',
@@ -21,6 +23,16 @@
         'rose' => 'bg-rose-500',
     ],
 ])
+
+@php
+    $squarePadding = $square
+        ? match ($size) {
+            'xs' => 'px-1!',
+            'sm' => 'px-1.5!',
+            default => 'px-2!',
+        }
+        : '';
+@endphp
 
 <div x-data="{
     value: @js($value),
@@ -50,11 +62,14 @@
     x-on:resize.window="close()" {{ $attributes->whereStartsWith('wire:model') }}
     {{ $attributes->whereDoesntStartWith('wire:model')->class('inline-flex') }}>
 
-    <flux:button x-ref="trigger" x-on:click="toggle()" variant="outline" aria-label="Choose color">
+    <flux:button x-ref="trigger" size="{{ $size }}" x-on:click="toggle()" variant="outline" aria-label="Choose color"
+        class="{{ $squarePadding }}">
         @foreach ($colors as $name => $bg)
             <span x-show="value === '{{ $name }}'" x-cloak
                 class="size-4 rounded-full {{ $bg }}"></span>
-            <span x-show="value === '{{ $name }}'" x-cloak>{{ $name }}</span>
+            @if (!$square)
+                <span x-show="value === '{{ $name }}'" x-cloak>{{ $name }}</span>
+            @endif
         @endforeach
 
 

@@ -38,6 +38,7 @@
                     'fuchsia' => 'text-fuchsia-600 dark:text-fuchsia-400',
                     'pink' => 'text-pink-600 dark:text-pink-400',
                     'rose' => 'text-rose-600 dark:text-rose-400',
+                    default => '[:where(&)]:text-zinc-600 [:where(&)]:dark:text-zinc-50/70',
                 }
                 : match ($variant) {
                     'strong' => '[:where(&)]:text-zinc-700 [:where(&)]:dark:text-zinc-50',

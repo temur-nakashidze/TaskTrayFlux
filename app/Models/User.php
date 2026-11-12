@@ -2,6 +2,11 @@
 
 namespace App\Models;
 
+use App\Modules\Notes\Models\Note;
+use App\Modules\Notes\Models\NoteFolder;
+use App\Modules\Task\Models\Project;
+use App\Modules\Task\Models\Tag;
+use App\Modules\Task\Models\TimeEntry;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -62,6 +67,7 @@ class User extends Authenticatable
         return $this->hasMany(TimeEntry::class);
     }
 
+    /** @return HasMany<Project, $this> */
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
@@ -70,5 +76,17 @@ class User extends Authenticatable
     public function tags(): HasMany
     {
         return $this->hasMany(Tag::class);
+    }
+
+    /** @return HasMany<Note, $this> */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class);
+    }
+
+    /** @return HasMany<NoteFolder, $this> */
+    public function noteFolders(): HasMany
+    {
+        return $this->hasMany(NoteFolder::class);
     }
 }

@@ -1,5 +1,10 @@
 // Tiptap is loaded on demand, so pages without an editor don't download it.
-export default (model, initial = "") => {
+export default (
+    model,
+    initial = "",
+    savedEvent = "blueprint-saved",
+    placeholder = "Write your blueprint… try # for a heading or - for a list",
+) => {
     let editor; // closure variable, not reactive Alpine state
     let dirty = false;
     let destroyed = false;
@@ -27,7 +32,7 @@ export default (model, initial = "") => {
             window.addEventListener("beforeunload", onUnload);
             document.addEventListener("livewire:navigate", onNavigate);
             // dispatch this event from your Livewire save method
-            this.$wire.$on("blueprint-saved", () => (dirty = false));
+            this.$wire.$on(savedEvent, () => (dirty = false));
 
             try {
                 const [
@@ -50,8 +55,7 @@ export default (model, initial = "") => {
                         StarterKit,
                         Markdown,
                         Placeholder.configure({
-                            placeholder:
-                                "Write your blueprint… try # for a heading or - for a list",
+                            placeholder,
                         }),
                     ],
                     content: initial,
