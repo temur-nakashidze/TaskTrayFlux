@@ -1,8 +1,11 @@
 <?php
 
+use App\Modules\Notes\Actions\NoteFolder\BuildNoteFolderTree;
+use App\Modules\Notes\Actions\NoteFolder\CreateNoteFolder;
+use App\Modules\Notes\Actions\NoteFolder\DeleteNoteFolder;
+use App\Modules\Notes\Actions\NoteFolder\UpdateNoteFolder;
 use App\Modules\Notes\Models\Note;
 use App\Modules\Notes\Models\NoteFolder;
-use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -26,6 +29,8 @@ new class extends Component
     public function mount(): void
     {
         $routeNote = request()->route('note');
+        $routeFolder = request()->route('folder');
+
         $noteId = match (true) {
             $routeNote instanceof Note => (int) $routeNote->getKey(),
             is_numeric($routeNote) => (int) $routeNote,
@@ -38,9 +43,14 @@ new class extends Component
             return;
         }
 
-        $folderId = request()->query('folder');
+        // Works whether the route uses model binding or a plain {folder} id
+        $folderId = match (true) {
+            $routeFolder instanceof NoteFolder => (int) $routeFolder->getKey(),
+            is_numeric($routeFolder) => (int) $routeFolder,
+            default => null,
+        };
 
-        if (is_numeric($folderId)) {
+        if ($folderId !== null) {
             $this->activeFolderId = auth()->user()->noteFolders()->whereKey($folderId)->value('id');
         }
     }
@@ -49,18 +59,9 @@ new class extends Component
     #[Computed]
     public function folderTree(): array
     {
-        $folders = auth()->user()->noteFolders()->ordered()->get();
+        $folders = auth()->user()->noteFolders()->withCount('notes')->ordered()->get();
 
-        return $this->buildFolderTree($folders);
-    }
-
-    /**
-     * @return list<array{folder: NoteFolder, path: string}>
-     */
-    #[Computed]
-    public function compactFolders(): array
-    {
-        return $this->flattenFolderTree($this->folderTree);
+        return app(BuildNoteFolderTree::class)->handle($folders);
     }
 
     /** @return list<int> */
@@ -106,7 +107,7 @@ new class extends Component
         $this->showFolderModal = true;
     }
 
-    public function saveFolder(): void
+    public function saveFolder(CreateNoteFolder $createFolder, UpdateNoteFolder $updateFolder): void
     {
         $this->folderName = trim($this->folderName);
         $validated = $this->validate([
@@ -115,33 +116,17 @@ new class extends Component
         $name = $validated['folderName'];
 
         if ($this->editingFolderId !== null) {
-            auth()
-                ->user()
-                ->noteFolders()
-                ->findOrFail($this->editingFolderId)
-                ->update(['name' => $name]);
+            $updateFolder->handle(auth()->user(), $this->editingFolderId, $name);
         } else {
-            $parentId = $this->parentFolderId;
-
-            if ($parentId !== null) {
-                auth()->user()->noteFolders()->findOrFail($parentId);
-            }
-
-            auth()
-                ->user()
-                ->noteFolders()
-                ->create([
-                    'parent_folder_id' => $parentId,
-                    'name' => $name,
-                ]);
+            $createFolder->handle(auth()->user(), $name, $this->parentFolderId);
         }
 
         $this->closeFolderModal();
-        unset($this->folderTree, $this->compactFolders);
+        unset($this->folderTree);
         $this->dispatch('notes-folders-updated');
     }
 
-    public function deleteFolder(int $folderId): void
+    public function deleteFolder(DeleteNoteFolder $action, int $folderId): void
     {
         $folder = auth()->user()->noteFolders()->findOrFail($folderId);
         $activeFolder = $this->activeFolderId === null ? null : auth()->user()->noteFolders()->find($this->activeFolderId);
@@ -150,13 +135,13 @@ new class extends Component
             $activeFolder = $activeFolder->parentFolder;
         }
 
-        DB::transaction(fn () => $folder->delete());
+        $action->handle($folder);
 
         if ($activeFolder !== null) {
             $this->redirectRoute('notes.index', navigate: true);
         }
 
-        unset($this->folderTree, $this->compactFolders, $this->expandedFolderIds);
+        unset($this->folderTree, $this->expandedFolderIds);
         $this->dispatch('notes-folders-updated');
     }
 
@@ -166,14 +151,14 @@ new class extends Component
 
         $folder->moveToPosition($position);
 
-        unset($this->folderTree, $this->compactFolders);
+        unset($this->folderTree);
         $this->dispatch('notes-folders-updated');
     }
 
     #[On('notes-folders-updated')]
     public function refreshFolders(): void
     {
-        unset($this->folderTree, $this->compactFolders, $this->expandedFolderIds);
+        unset($this->folderTree, $this->expandedFolderIds);
     }
 
     public function closeFolderModal(): void
@@ -181,93 +166,31 @@ new class extends Component
         $this->showFolderModal = false;
         $this->reset('editingFolderId', 'parentFolderId', 'folderName');
     }
-
-    /**
-     * @param  Collection<int, NoteFolder>  $folders
-     * @return list<array{folder: NoteFolder, children: array}>
-     */
-    private function buildFolderTree(Collection $folders, ?int $parentId = null): array
-    {
-        return $folders
-            ->where('parent_folder_id', $parentId)
-            ->values()
-            ->map(
-                fn (NoteFolder $folder): array => [
-                    'folder' => $folder,
-                    'children' => $this->buildFolderTree($folders, $folder->id),
-                ],
-            )
-            ->all();
-    }
-
-    /**
-     * @param  list<array{folder: NoteFolder, children: array}>  $nodes
-     * @return list<array{folder: NoteFolder, path: string}>
-     */
-    private function flattenFolderTree(array $nodes, string $parentPath = ''): array
-    {
-        $folders = [];
-
-        foreach ($nodes as $node) {
-            $folder = $node['folder'];
-            $path = $parentPath === '' ? $folder->name : "{$parentPath} / {$folder->name}";
-
-            $folders[] = [
-                'folder' => $folder,
-                'path' => $path,
-            ];
-            $folders = [...$folders, ...$this->flattenFolderTree($node['children'], $path)];
-        }
-
-        return $folders;
-    }
 };
 ?>
 
 <div>
-    <div class="hidden justify-items-center gap-1 in-data-flux-sidebar-collapsed-desktop:grid">
-        <flux:tooltip content="Notes" position="right">
-            <a href="{{ route('notes.index') }}" wire:navigate aria-label="Notes"
-                class="flex size-8 items-center justify-center rounded-sm text-zinc-600 hover:bg-white/70 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                <flux:icon.document-text class="size-4" />
-            </a>
-        </flux:tooltip>
-
-        <flux:tooltip content="New note folder" position="right">
-            <button type="button" wire:click="openCreateFolder"
-                class="flex size-8 items-center justify-center rounded-sm text-zinc-600 hover:bg-white/70 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                <flux:icon.plus class="size-4" />
-            </button>
-        </flux:tooltip>
-
-        @foreach ($this->compactFolders as $item)
-            <flux:tooltip :content="$item['path']" position="right">
-                <a href="{{ route('notes.index', ['folder' => $item['folder']->id]) }}" wire:navigate
-                    aria-label="{{ $item['path'] }}"
-                    class="flex size-8 items-center justify-center rounded-sm text-zinc-600 hover:bg-white/70 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                    <flux:icon.folder class="size-4" />
-                </a>
-            </flux:tooltip>
-        @endforeach
-
-        <flux:tooltip content="Trash" position="right">
-            <button type="button" wire:click="$dispatch('open-notes-trash')" aria-label="Trash"
-                class="flex size-8 items-center justify-center rounded-sm text-zinc-600 hover:bg-white/70 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                <flux:icon.trash class="size-4" />
-            </button>
-        </flux:tooltip>
-    </div>
-
-    <div class="grid group/note-folder-group in-data-flux-sidebar-collapsed-desktop:hidden">
+    <div class="group/note-folder-group grid">
         <div class="space-y-1">
-            <x-ui.branched-navmenu label="Folders" sort="moveFolder" href-label="Notes workspace"
-                sort-group="note-folders-root" :branch-count="count($this->folderTree)">
+            <x-ui.branched-navmenu
+                label="Folders"
+                sort="moveFolder"
+                href-label="Notes workspace"
+                sort-group="note-folders-root"
+                :branch-count="count($this->folderTree)"
+            >
                 <x-slot:icon>
-                    <flux:icon name="folder" />
+                    <flux:icon name="folders-ph" variant="duotone" />
                 </x-slot:icon>
                 <x-slot:action>
-                    <flux:button wire:click="openCreateFolder" icon="plus" variant="ghost" size="xs"
-                        aria-label="New note folder" title="New note folder" />
+                    <flux:button
+                        wire:click="openCreateFolder"
+                        icon="plus"
+                        variant="ghost"
+                        size="xs"
+                        aria-label="New note folder"
+                        title="New note folder"
+                    />
                 </x-slot:action>
 
                 @forelse ($this->folderTree as $node)
@@ -277,29 +200,24 @@ new class extends Component
                         'expandedFolderIds' => $this->expandedFolderIds,
                     ])
                 @empty
-                    <li class="list-none px-2 py-2 text-sm text-zinc-500 dark:text-zinc-400">
+                    <li class="collapsed:hidden list-none px-2 py-2 text-sm text-zinc-500 dark:text-zinc-400">
                         No folders yet.
-                        <button type="button" wire:click="openCreateFolder"
-                            class="font-medium text-accent hover:underline">
+                        <button
+                            type="button"
+                            wire:click="openCreateFolder"
+                            class="text-accent font-medium hover:underline"
+                        >
                             Add one
                         </button>
                     </li>
                 @endforelse
             </x-ui.branched-navmenu>
-
-            {{-- <button type="button" wire:click="$dispatch('open-notes-trash')"
-                class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm font-medium text-zinc-600 hover:bg-white/70 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                <flux:icon.trash class="size-4 shrink-0" />
-                <span class="truncate">Trash</span>
-            </button> --}}
         </div>
     </div>
 
     <flux:modal wire:model="showFolderModal" class="md:w-96">
         <form wire:submit="saveFolder" class="space-y-6">
-            <flux:heading size="lg">
-                {{ $editingFolderId === null ? 'Create folder' : 'Rename folder' }}
-            </flux:heading>
+            <flux:heading size="lg"> {{ $editingFolderId === null ? 'Create folder' : 'Rename folder' }} </flux:heading>
             <flux:field>
                 <flux:label>Folder name</flux:label>
                 <flux:input wire:model="folderName" maxlength="100" />

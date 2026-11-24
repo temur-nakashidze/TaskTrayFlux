@@ -3,11 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Modules\Task\Models\Cut;
-use App\Modules\Task\Models\Project;
-use App\Modules\Task\Models\Tag;
-use App\Modules\Task\Models\Task;
-use App\Modules\Task\Models\Tray;
+use App\Modules\Shared\Tagging\Models\Tag;
+use App\Modules\Tasks\Models\Cut;
+use App\Modules\Tasks\Models\Project;
+use App\Modules\Tasks\Models\Task;
+use App\Modules\Tasks\Models\Tray;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 

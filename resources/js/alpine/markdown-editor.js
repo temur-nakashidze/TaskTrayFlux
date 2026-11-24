@@ -1,15 +1,15 @@
-// Tiptap is loaded on demand, so pages without an editor don't download it.
 export default (
     model,
     initial = "",
     savedEvent = "blueprint-saved",
     placeholder = "Write your blueprint… try # for a heading or - for a list",
+    autosave = null, // { method, id, delay }
 ) => {
-    let editor; // closure variable, not reactive Alpine state
+    let editor;
     let dirty = false;
     let destroyed = false;
+    let timer;
 
-    // Unsaved-changes guards: full page leave and wire:navigate
     const onUnload = (e) => {
         if (dirty) {
             e.preventDefault();
@@ -17,8 +17,10 @@ export default (
         }
     };
     const onNavigate = (e) => {
+        // with autosave the editor flushes itself, so no confirm dialog
         if (
             dirty &&
+            !autosave &&
             !confirm("You have unsaved changes. Leave without saving?")
         ) {
             e.preventDefault();
@@ -31,8 +33,17 @@ export default (
         async init() {
             window.addEventListener("beforeunload", onUnload);
             document.addEventListener("livewire:navigate", onNavigate);
-            // dispatch this event from your Livewire save method
             this.$wire.$on(savedEvent, () => (dirty = false));
+
+            // $refs can resolve to a nested Alpine scope (e.g. inside the
+            // context menu), so look the element up from the root instead.
+            const element =
+                this.$root.querySelector("[data-editor]") ?? this.$refs.editor;
+
+            if (!element) {
+                console.error("[markdownEditor] editor element not found");
+                return;
+            }
 
             try {
                 const [
@@ -47,16 +58,14 @@ export default (
                     import("@tiptap/extensions"),
                 ]);
 
-                if (destroyed) return; // component was removed while loading
+                if (destroyed) return;
 
                 editor = new Editor({
-                    element: this.$refs.editor,
+                    element,
                     extensions: [
                         StarterKit,
                         Markdown,
-                        Placeholder.configure({
-                            placeholder,
-                        }),
+                        Placeholder.configure({ placeholder }),
                     ],
                     content: initial,
                     contentType: "markdown",
@@ -66,14 +75,43 @@ export default (
                         },
                     },
                     onUpdate: ({ editor }) => {
-                        dirty = true; // only fires on real edits, not the initial load
-                        this.$wire.$set(model, editor.getMarkdown(), false);
+                        dirty = true;
+
+                        if (autosave) {
+                            clearTimeout(timer);
+                            timer = setTimeout(
+                                () => this.save(),
+                                autosave.delay ?? 800,
+                            );
+                        } else {
+                            this.$wire.$set(model, editor.getMarkdown(), false);
+                        }
                     },
+                    onBlur: () => this.save(),
                     onTransaction: () => this.tick++,
                 });
             } catch (error) {
                 console.error("[markdownEditor] failed to start", error);
             }
+        },
+
+        async save() {
+            clearTimeout(timer);
+            if (!autosave || !dirty || !editor) return;
+
+            const markdown = editor.getMarkdown();
+            dirty = false; // typing during the request sets it back to true
+
+            try {
+                await this.$wire.$call(autosave.method, autosave.id, markdown);
+            } catch (error) {
+                dirty = true;
+                console.error("[markdownEditor] autosave failed", error);
+            }
+        },
+
+        focusEnd() {
+            editor?.commands.focus("end");
         },
 
         run(command, attrs) {
@@ -85,12 +123,13 @@ export default (
         },
 
         isActive(name, attrs) {
-            void this.tick; // subscribe to editor transactions
+            void this.tick;
             return editor?.isActive(name, ...(attrs ? [attrs] : [])) ?? false;
         },
 
         destroy() {
             destroyed = true;
+            this.save(); // best-effort flush, before the editor is torn down
             window.removeEventListener("beforeunload", onUnload);
             document.removeEventListener("livewire:navigate", onNavigate);
             editor?.destroy();

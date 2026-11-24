@@ -5,55 +5,28 @@
     @include('partials.head')
 </head>
 
-<body x-data="{ activeModule: Alpine.$persist('task').as('sidebar-module'), contextualSidebarCollapsed: Alpine.$persist(false).as('contextual-sidebar-collapsed') }" class="min-h-screen bg-zinc-100 subpixel-antialiased dark:bg-zinc-900">
-    <flux:sidebar x-bind:class="contextualSidebarCollapsed ? 'w-28!' : 'w-80'"
-        class="w-80 overflow-x-clip bg-zinc-100 px-0 transition-[width] gap-0! py-0 duration-300 ease-in-out motion-reduce:transition-none dark:bg-zinc-950"
+<body x-data="{
+    activeModule: Alpine.$persist('task').as('sidebar-module'),
+    contextualSidebarCollapsed: Alpine.$persist(false).as('contextual-sidebar-collapsed'),
+}" class="min-h-screen bg-zinc-100 subpixel-antialiased dark:bg-zinc-900">
+    <flux:sidebar x-bind:class="contextualSidebarCollapsed ? 'w-37!' : 'w-80'"
+        class="w-84 gap-0! overflow-x-clip bg-zinc-100 px-0 py-0 transition-[width] duration-300 ease-in-out motion-reduce:transition-none dark:bg-zinc-900"
         style="view-transition-name: sidebar" sticky collapsible="mobile">
-        {{-- <flux:sidebar.header class="border-b border-zinc-200/50 px-4 py-3 dark:border-zinc-800/60">
-            <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
-                <a href="{{ route('dashboard') }}" wire:navigate aria-label="{{ config('app.name', 'TaskTray') }}"
-                    class="flex size-10 shrink-0 items-center justify-center rounded-md text-zinc-700">
-                    <x-app-logo-icon class="size-8 fill-zinc-600 text-white dark:text-black" />
-                </a>
-
-                <flux:button size="sm" variant="subtle"
-                    x-on:click="contextualSidebarCollapsed = !contextualSidebarCollapsed" icon="sidebar-ph">
-                </flux:button>
-            </div>
-        </flux:sidebar.header> --}}
-
         <div class="flex min-h-0 flex-1">
             <div
-                class="flex shrink-0 flex-col items-center bg-white/60 border border-zinc-200/70 dark:border-zinc-800 p-3 my-2 ml-2 rounded-md">
-
+                class="my-2 ml-2 flex shrink-0 flex-col items-center rounded-sm border border-zinc-200/70 bg-zinc-50/80 p-3 shadow-md shadow-zinc-800/5 dark:border-zinc-800 dark:bg-zinc-800/50">
                 <x-app-logo :sidebar="true" />
 
-                <nav aria-label="Modules" class="flex w-full flex-col items-center gap-2 mt-4">
-                    <button type="button" x-on:click="activeModule = 'task'"
-                        x-bind:aria-pressed="activeModule === 'task'"
-                        x-bind:class="activeModule === 'task' ?
-                            'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white' :
-                            'text-zinc-500 hover:bg-white/70 dark:text-zinc-400 dark:hover:bg-zinc-800/70'"
-                        class="flex size-10 items-center justify-center rounded-md transition-colors"
-                        aria-label="Task module" title="Task module">
-                        <flux:icon.inbox class="size-5" />
-                    </button>
-                    <button type="button" x-on:click="activeModule = 'notes'"
-                        x-bind:aria-pressed="activeModule === 'notes'"
-                        x-bind:class="activeModule === 'notes' ?
-                            'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white' :
-                            'text-zinc-500 hover:bg-white/70 dark:text-zinc-400 dark:hover:bg-zinc-800/70'"
-                        class="flex size-10 items-center justify-center rounded-md transition-colors"
-                        aria-label="Notes module" title="Notes module">
-                        <flux:icon.document-text class="size-5" />
-                    </button>
-                </nav>
+                <x-ui.module-switcher model="activeModule">
+                    <x-ui.module-switcher.item value="task" label="Task module" icon="kanban-ph" />
+                    <x-ui.module-switcher.item value="notes" label="Notes module" icon="note-ph" />
+                    <x-ui.module-switcher.item value="quiz" label="Tests module" icon="graduation-cap-ph" />
+                </x-ui.module-switcher>
 
-                <div class="mt-auto flex flex-col items-center gap-1 ">
+                <div class="mt-auto flex flex-col items-center gap-1">
                     <x-ui.theme-picker compact />
 
                     <flux:dropdown position="top" align="start">
-
                         <flux:profile :initials="auth()->user()->initials()" :chevron="false" avatar:size="md" />
 
                         <flux:menu>
@@ -82,17 +55,31 @@
 
             <div id="sidebar-context-panel"
                 x-bind:data-flux-sidebar-collapsed-desktop="contextualSidebarCollapsed ? '' : null"
-                class="flex min-h-0 min-w-0 flex-1 flex-col py-7 pl-5 pr-3 my-1 border-l-0 rounded-r-md">
-                <section x-show="activeModule === 'task'" x-cloak class="flex min-h-0 flex-1 flex-col gap-4 ">
-                    <livewire:task::components.sidebar.projects-list />
-                    <livewire:task::components.sidebar.tags />
-                    <livewire:task::components.sidebar.tags />
-                    <livewire:task::components.sidebar.tags />
-                </section>
-                <section x-show="activeModule === 'notes'" x-cloak class="min-h-0 flex-1 overflow-y-auto">
-                    <livewire:notes::components.sidebar.folders />
+                class="flex h-full flex-1 flex-col px-4 py-7">
+                <section x-show="activeModule === 'task'" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+                    <div class="mb-6 flex items-center gap-2">
+                        <flux:heading size="xl" class="font-display!"
+                            x-bind:class="contextualSidebarCollapsed ? 'hidden' : 'block'" variant="muted">Tasks
+                        </flux:heading>
+                        <flux:icon name="kanban-ph" variant="duotone" />
+                    </div>
+                    <livewire:tasks::components.sidebar.projects-list />
+                    <livewire:tagging::components.sidebar.manager module="task" />
                 </section>
 
+                <section x-show="activeModule === 'notes'" x-cloak
+                    class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+                    <div x-bind:class="contextualSidebarCollapsed ? 'hidden' : 'block mb-6'">
+                        <flux:heading size="xl" class="font-display!" variant="muted">Notes</flux:heading>
+                    </div>
+                    <livewire:notes::components.sidebar.folders />
+                    <livewire:tagging::components.sidebar.manager module="notes" />
+                </section>
+
+                <section x-show="activeModule === 'quiz'" x-cloak
+                    class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+                    <livewire:quiz::components.sidebar.folders />
+                </section>
             </div>
         </div>
     </flux:sidebar>
@@ -146,7 +133,7 @@
     {{ $slot }}
 
     @persist('running-timer')
-        <livewire:task::components.running-timer />
+        <livewire:tasks::components.running-timer />
     @endpersist
 
     @persist('toast')

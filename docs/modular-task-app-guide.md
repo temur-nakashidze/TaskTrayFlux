@@ -58,9 +58,9 @@ Adjust names and file placement to established conventions in the host app. A mo
 
 ### Current application boundary
 
-The existing task product is one module: `app/Modules/Task`. It owns projects, shelves, trays, tasks, cuts, tags, workbenches, time tracking, and blueprints, including their actions, models, observers, factories, feature views, routes, migrations, and feature configuration.
+The existing task product is one module: `app/Modules/Tasks`. It owns projects, shelves, trays, tasks, cuts, tags, workbenches, time tracking, and blueprints, including their actions, models, observers, factories, feature views, routes, migrations, and feature configuration.
 
-The host retains Laravel bootstrapping, authentication and the `User` model, settings, shared layouts and generic UI, and framework-level providers. `TaskServiceProvider` explicitly loads the module's routes, views, migrations, configuration, Livewire pages/components, and anonymous Blade components. The provider is registered in `bootstrap/providers.php`.
+The host retains Laravel bootstrapping, authentication and the `User` model, settings, shared layouts and generic UI, and framework-level providers. `TasksServiceProvider` explicitly loads the module's routes, views, migrations, configuration, Livewire pages/components, and anonymous Blade components. The provider is registered in `bootstrap/providers.php`.
 
 Notes is an implemented sibling module at `app/Modules/Notes`. It owns note and folder models, their schema and lifecycle, its routes and Livewire pages, while the host shell provides navigation and the shared Markdown renderer/editor assets. Its provider is explicitly registered in `bootstrap/providers.php`. Future capabilities should follow the same sibling-module pattern; keep cross-module calls deliberate and do not move existing Task behavior or create a separate deployment.
 
@@ -142,7 +142,7 @@ Do not scan the filesystem and auto-register arbitrary classes unless the app al
 
 Use stable, unique names:
 
-- PHP namespace: `App\Modules\Notes`, `App\Modules\Tasks`, etc.
+- PHP namespace: `App\Modules\Notes`, `App\Modules\Taskss`, etc.
 - Route names: `notes.*`, `tasks.*`, `quiz.*` (or the established module prefix).
 - View namespace: `notes::`, `tasks::`, `quiz::`.
 - Table prefixes when appropriate for avoiding collisions and clarifying ownership.

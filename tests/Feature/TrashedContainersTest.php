@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Task\Models\Cut;
-use App\Modules\Task\Models\Project;
-use App\Modules\Task\Models\Shelf;
-use App\Modules\Task\Models\Task;
-use App\Modules\Task\Models\Tray;
+use App\Modules\Tasks\Models\Cut;
+use App\Modules\Tasks\Models\Project;
+use App\Modules\Tasks\Models\Shelf;
+use App\Modules\Tasks\Models\Task;
+use App\Modules\Tasks\Models\Tray;
 use Livewire\Livewire;
 
 test('shelf trash restores its trays and tasks', function () {
@@ -28,7 +28,7 @@ test('shelf trash restores its trays and tasks', function () {
     expect($tray->fresh()->trashed())->toBeTrue()
         ->and($task->fresh()->trashed())->toBeTrue();
 
-    Livewire::test('task::components.project.shelves-trash')
+    Livewire::test('tasks::components.project.shelves-trash')
         ->call('open', $project->id)
         ->assertSee('Archived shelf')
         ->set('selected', [$shelf->id])
@@ -58,7 +58,7 @@ test('permanently deleting a shelf also permanently deletes its trays and tasks'
 
     $shelf->delete();
 
-    Livewire::test('task::components.project.shelves-trash')
+    Livewire::test('tasks::components.project.shelves-trash')
         ->call('open', $project->id)
         ->set('selected', [$shelf->id])
         ->call('forceDelete');
@@ -85,7 +85,7 @@ test('trays trash only shows trays belonging to the selected owner', function ()
     $projectTray->delete();
     $shelfTray->delete();
 
-    Livewire::test('task::components.project.trays-trash')
+    Livewire::test('tasks::components.project.trays-trash')
         ->call('open', Project::class, $project->id)
         ->assertSee('Project trashed tray')
         ->assertDontSee('Shelf trashed tray')
@@ -94,7 +94,7 @@ test('trays trash only shows trays belonging to the selected owner', function ()
 
     $this->assertModelExists($shelfTray);
 
-    Livewire::test('task::components.project.trays-trash')
+    Livewire::test('tasks::components.project.trays-trash')
         ->call('open', Project::class, $project->id)
         ->assertSee('Project trashed tray')
         ->set('selected', [$projectTray->id])
@@ -102,7 +102,7 @@ test('trays trash only shows trays belonging to the selected owner', function ()
 
     expect($projectTray->fresh()->trashed())->toBeFalse();
 
-    Livewire::test('task::components.project.trays-trash')
+    Livewire::test('tasks::components.project.trays-trash')
         ->call('open', Shelf::class, $shelf->id)
         ->assertSee('Shelf trashed tray')
         ->assertDontSee('Project trashed tray')
@@ -119,15 +119,15 @@ test('trash modals reject owners from another users project', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.shelves-trash')
+    Livewire::test('tasks::components.project.shelves-trash')
         ->call('open', $otherProject->id)
         ->assertStatus(404);
 
-    Livewire::test('task::components.project.trays-trash')
+    Livewire::test('tasks::components.project.trays-trash')
         ->call('open', Project::class, $otherProject->id)
         ->assertStatus(404);
 
-    Livewire::test('task::components.project.trays-trash')
+    Livewire::test('tasks::components.project.trays-trash')
         ->call('open', Shelf::class, $otherShelf->id)
         ->assertStatus(404);
 });
@@ -139,16 +139,16 @@ test('section archive controls dispatch the correct trash events', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.shelves', ['project' => $project])
+    Livewire::test('tasks::components.project.shelves', ['project' => $project])
         ->call('openTrash')
         ->assertDispatched('open-shelves-trash', fn ($event, $params) => $params['projectId'] === $project->id);
 
-    Livewire::test('task::components.project.trays', ['owner' => $project])
+    Livewire::test('tasks::components.project.trays', ['owner' => $project])
         ->call('openTrash')
         ->assertDispatched('open-trays-trash', fn ($event, $params) => $params['ownerType'] === Project::class
             && $params['ownerId'] === $project->id);
 
-    Livewire::test('task::components.project.trays', ['owner' => $shelf])
+    Livewire::test('tasks::components.project.trays', ['owner' => $shelf])
         ->call('openTrash')
         ->assertDispatched('open-trays-trash', fn ($event, $params) => $params['ownerType'] === Shelf::class
             && $params['ownerId'] === $shelf->id);
@@ -160,7 +160,7 @@ test('tray actions are available from the header context menu', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.trays', ['owner' => $project])
+    Livewire::test('tasks::components.project.trays', ['owner' => $project])
         ->assertSee('x-on:contextmenu.prevent="show($event)"', false)
         ->assertSee('data-ui-context-menu', false)
         ->assertSee('min-w-48 rounded-lg border border-zinc-200 bg-white', false)
@@ -182,13 +182,13 @@ test('empty sections keep trash reachable when deleted containers exist', functi
     $shelf->delete();
     $tray->delete();
 
-    Livewire::test('task::components.project.shelves', ['project' => $project])
+    Livewire::test('tasks::components.project.shelves', ['project' => $project])
         ->assertSee('No shelves yet')
         ->assertSee('Open trash')
         ->call('openTrash')
         ->assertDispatched('open-shelves-trash');
 
-    Livewire::test('task::components.project.trays', ['owner' => $project])
+    Livewire::test('tasks::components.project.trays', ['owner' => $project])
         ->assertSee('No trays yet')
         ->assertSee('Open trash')
         ->call('openTrash')

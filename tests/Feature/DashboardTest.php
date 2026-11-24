@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Task\Models\Project;
+use App\Modules\Tasks\Models\Project;
 use Livewire\Livewire;
 
 test('guests are redirected to the login page', function () {
@@ -42,7 +42,7 @@ test('sidebar projects show compact initials and keep sort handles', function ()
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.sidebar.projects-list')
+    Livewire::test('tasks::components.sidebar.projects-list')
         ->assertSee('DS')
         ->assertSee('Pe')
         ->assertSee('aria-label="Design Studio"', false)
@@ -59,7 +59,7 @@ test('branched project menu renders navigable sortable project actions', functio
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.sidebar.projects-list')
+    Livewire::test('tasks::components.sidebar.projects-list')
         ->assertSee('wire:sort="moveProject"', false)
         ->assertSee('wire:sort:group="branched-projects"', false)
         ->assertSee('wire:key="branched-navmenu-item-'.$project->id.'"', false)

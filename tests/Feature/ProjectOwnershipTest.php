@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Task\Models\Project;
-use App\Modules\Task\Models\Task;
+use App\Modules\Tasks\Models\Project;
+use App\Modules\Tasks\Models\Task;
 use Livewire\Livewire;
 
 test('users cannot visit another users project pages', function () {
@@ -33,7 +33,7 @@ test('project header cannot rename another users project', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.project-header', ['project' => $ownProject])
+    Livewire::test('tasks::components.project.project-header', ['project' => $ownProject])
         ->call('renameProject', $otherProject->id, 'Changed by another user')
         ->assertStatus(404);
 
@@ -52,11 +52,11 @@ test('task board actions cannot update another users task', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.trays', ['owner' => $ownProject])
+    Livewire::test('tasks::components.project.trays', ['owner' => $ownProject])
         ->call('redactingNote', $otherTask)
         ->assertStatus(404);
 
-    Livewire::test('task::components.project.trays', ['owner' => $ownProject])
+    Livewire::test('tasks::components.project.trays', ['owner' => $ownProject])
         ->set('selectedTask', $otherTask->id)
         ->set('taskNote', 'Changed by another user')
         ->call('updateNote')
@@ -78,11 +78,11 @@ test('sidebar actions cannot move another users project or tray task', function 
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.sidebar.projects-list')
+    Livewire::test('tasks::components.sidebar.projects-list')
         ->call('moveProject', $otherProject->id, 0)
         ->assertStatus(404);
 
-    Livewire::test('task::components.sidebar.projects-list')
+    Livewire::test('tasks::components.sidebar.projects-list')
         ->call('moveTask', $otherTask->id, 0, $otherTray->id)
         ->assertStatus(404);
 
@@ -102,7 +102,7 @@ test('users cannot open another users tray trash', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.tray-trash')
+    Livewire::test('tasks::components.project.tray-trash')
         ->call('open', $otherTray->id)
         ->assertStatus(404);
 
@@ -127,7 +127,7 @@ test('reordering a users projects and shelves does not change another users posi
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.sidebar.projects-list')
+    Livewire::test('tasks::components.sidebar.projects-list')
         ->call('moveProject', $ownProject->id, 1)
         ->call('moveShelf', $ownShelf->id, 1);
 
@@ -147,7 +147,7 @@ test('a task cannot be pulled onto another projects workbench', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.trays', ['owner' => $ownProject])
+    Livewire::test('tasks::components.project.trays', ['owner' => $ownProject])
         ->call('pullToWorkbench', $task->id, $otherProject->workbench->id)
         ->assertStatus(404);
 

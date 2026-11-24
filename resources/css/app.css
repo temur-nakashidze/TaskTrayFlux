@@ -7,8 +7,9 @@
 @import "./themes.css";
 
 @source '../views';
-@source '../../app/Modules/Task/resources/views/**/*.blade.php';
+@source '../../app/Modules/Tasks/resources/views/**/*.blade.php';
 @source '../../app/Modules/Notes/resources/views/**/*.blade.php';
+@source '../../app/Modules/Quiz/resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
@@ -98,7 +99,7 @@ html.transitions-ready [data-flux-button] [data-flux-icon] {
         @apply opacity-100;
     }
     [data-flux-modal-content] {
-        @apply bg-white/80! dark:bg-zinc-800/80! backdrop-blur;
+        @apply bg-white/80! dark:bg-zinc-800/80! backdrop-blur-xs;
     }
 }
 
@@ -112,7 +113,8 @@ html.transitions-ready [data-flux-button] [data-flux-icon] {
 
 [data-flux-menu],
 [data-flux-popover],
-[data-ui-context-menu] {
+[data-ui-context-menu],
+[data-flux-sidebar-collapsed-desktop] [data-nav-flyout] {
     --flux-anim: 150ms;
 
     opacity: 0;
@@ -130,7 +132,8 @@ html.transitions-ready [data-flux-button] [data-flux-icon] {
 
 [data-flux-menu]:popover-open,
 [data-flux-popover]:popover-open,
-[data-ui-context-menu]:popover-open {
+[data-ui-context-menu]:popover-open,
+[data-flux-sidebar-collapsed-desktop] [data-nav-flyout]:popover-open {
     opacity: 1;
     translate: 0 0;
     scale: 1;
@@ -163,7 +166,8 @@ html.transitions-ready [data-flux-button] [data-flux-icon] {
 @starting-style {
     [data-flux-menu]:popover-open,
     [data-flux-popover]:popover-open,
-    [data-ui-context-menu]:popover-open {
+    [data-ui-context-menu]:popover-open,
+    [data-flux-sidebar-collapsed-desktop] [data-nav-flyout]:popover-open {
         opacity: 0;
         translate: 0 -0.25rem;
         scale: 0.97;
@@ -201,6 +205,8 @@ html.transitions-ready [data-flux-button] [data-flux-icon] {
     opacity: 1 !important;
     @apply shadow-sm;
 }
+
+@custom-variant collapsed (&:where([data-flux-sidebar-collapsed-desktop] *));
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */

@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Task\Models\Project;
-use App\Modules\Task\Models\Task;
-use App\Modules\Task\Models\Tray;
+use App\Modules\Tasks\Models\Project;
+use App\Modules\Tasks\Models\Task;
+use App\Modules\Tasks\Models\Tray;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 
@@ -30,7 +30,7 @@ test('empty project boards offer actions to create a tray and a shelf', function
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.trays', ['owner' => $project])
+    Livewire::test('tasks::components.project.trays', ['owner' => $project])
         ->assertSee('No trays yet')
         ->assertSee('Add first tray')
         ->assertSee('items-center justify-center')
@@ -41,7 +41,7 @@ test('empty project boards offer actions to create a tray and a shelf', function
         ->assertSee('Add Tray')
         ->assertDontSee('No trays yet');
 
-    Livewire::test('task::components.project.shelves', ['project' => $project])
+    Livewire::test('tasks::components.project.shelves', ['project' => $project])
         ->assertSee('No shelves yet')
         ->assertSee('Add first shelf')
         ->assertSee('items-center justify-center')
@@ -60,7 +60,7 @@ test('empty trays show a task empty state without an action', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.trays', ['owner' => $project])
+    Livewire::test('tasks::components.project.trays', ['owner' => $project])
         ->assertSee('No tasks in this tray')
         ->assertSee('Add Task')
         ->assertSee('wire:sort:group="tray"', false)
@@ -73,13 +73,13 @@ test('the sidebar explains how to create the first project', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.sidebar.projects-list')
+    Livewire::test('tasks::components.sidebar.projects-list')
         ->assertSee('No projects yet')
         ->assertSee('Create project');
 
     Project::factory()->create(['user_id' => $user->id]);
 
-    Livewire::test('task::components.sidebar.projects-list')
+    Livewire::test('tasks::components.sidebar.projects-list')
         ->assertDontSee('No projects yet');
 });
 
@@ -91,12 +91,12 @@ test('the Dropzone empty state only reflects the signed-in users tasks', functio
 
     Task::factory()->create(['user_id' => $anotherUser->id]);
 
-    Livewire::test('task::pages.dropzone.index')
+    Livewire::test('tasks::pages.dropzone.index')
         ->assertSee('No tasks in the Dropzone');
 
     Task::factory()->create(['user_id' => $user->id]);
 
-    Livewire::test('task::pages.dropzone.index')
+    Livewire::test('tasks::pages.dropzone.index')
         ->assertDontSee('No tasks in the Dropzone');
 });
 
@@ -158,14 +158,14 @@ test('tray trash explains when there are no deleted tasks', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.tray-trash')
+    Livewire::test('tasks::components.project.tray-trash')
         ->call('open', $tray->id)
         ->assertSee('No deleted tasks');
 
     $task = Task::factory()->forTray($tray)->create(['user_id' => $user->id]);
     $task->delete();
 
-    Livewire::test('task::components.project.tray-trash')
+    Livewire::test('tasks::components.project.tray-trash')
         ->call('open', $tray->id)
         ->assertSee($task->title)
         ->assertDontSee('No deleted tasks');

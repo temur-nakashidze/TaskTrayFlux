@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Notes\Actions\Note\DeleteNote;
 use App\Modules\Notes\Models\Note;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -14,10 +15,10 @@ new class extends Component
         $this->note = auth()->user()->notes()->whereKey($note->getKey())->firstOrFail();
     }
 
-    public function delete(): void
+    public function delete(DeleteNote $action): void
     {
         $note = auth()->user()->notes()->whereKey($this->note->getKey())->firstOrFail();
-        $note->delete();
+        $action->handle($note);
 
         $this->redirectRoute('notes.index', navigate: true);
     }
@@ -31,8 +32,10 @@ new class extends Component
                 <flux:breadcrumbs>
                     <flux:breadcrumbs.item :href="route('notes.index')" wire:navigate>Notes</flux:breadcrumbs.item>
                     @if ($note->folder)
-                        <flux:breadcrumbs.item :href="route('notes.index', ['folder' => $note->folder->id])"
-                            wire:navigate>
+                        <flux:breadcrumbs.item
+                            :href="route('notes.index', ['folder' => $note->folder->id])"
+                            wire:navigate
+                        >
                             {{ $note->folder->name }}
                         </flux:breadcrumbs.item>
                     @endif
@@ -53,6 +56,11 @@ new class extends Component
     </x-notes::page-header>
 
     <div class="mx-auto w-full max-w-4xl">
+        <x-tagging::ui.badges :tags="$note->tags" class="mb-4" />
         <x-markdown :text="$note->body ?? ''" />
+    </div>
+
+    <div class="mx-auto w-full max-w-4xl">
+        <livewire:quiz::widgets.source-quizzes :source="$note" />
     </div>
 </div>

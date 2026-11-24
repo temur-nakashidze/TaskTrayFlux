@@ -6,17 +6,23 @@
     $isExpanded = in_array($folder->id, $expandedFolderIds, true);
 @endphp
 
-<x-ui.branched-navmenu.item :item-id="$folder->id" :active="$isCurrent" :href="route('notes.index', ['folder' => $folder->id])" :expandable="$hasChildren" :expanded="$isExpanded"
-    context>
-    <span>{{ $folder->name }}</span>
-
+<x-ui.branched-navmenu.item
+    :item-id="$folder->id"
+    :label="$folder->name"
+    :active="$isCurrent"
+    :href="route('notes.folder', $folder->id)"
+    :expandable="$hasChildren"
+    :expanded="$isExpanded"
+    :contains-active="$isExpanded"
+    icon="folder-ph"
+    context
+>
     <x-slot:count>
-        @if ($hasChildren)
-            <flux:button size="xs" variant="subtle" icon="chevron-down" wire:sort:ignore
-                x-on:click.stop="expanded = ! expanded" x-bind:aria-expanded="expanded"
-                aria-label="Toggle {{ $folder->name }} subfolders" class="transition-transform"
-                x-bind:class="{ '-rotate-180': expanded }">
-            </flux:button>
+        @php
+            $noteCount = $node['folder']->notes_count;
+        @endphp
+        @if ($noteCount > 0)
+            <flux:badge icon="note-ph" size="sm">{{ $noteCount }}</flux:badge>
         @endif
     </x-slot:count>
 
@@ -27,16 +33,21 @@
         <x-ui.context-menu.item icon="pencil" wire:click="openRenameFolder({{ $folder->id }})">
             Rename
         </x-ui.context-menu.item>
-        <x-ui.context-menu.item icon="trash" danger wire:click="deleteFolder({{ $folder->id }})"
-            wire:confirm="Move this folder, its nested folders, and its notes to trash?">
+        <x-ui.context-menu.item
+            icon="trash"
+            danger
+            wire:click="deleteFolder({{ $folder->id }})"
+            wire:confirm="Move this folder, its nested folders, and its notes to trash?"
+        >
             Delete
         </x-ui.context-menu.item>
     </x-slot:context-menu>
 
     @if ($hasChildren)
         <x-slot:children>
-            <div x-show="expanded" x-collapse.duration.100ms x-cloak class="ml-3">
-                <x-ui.branched-navmenu nested sort="moveFolder" :sort-group="'note-folders-' . $folder->id" :branch-count="count($children)">
+            {{-- visibility + animation now live in the item component --}}
+            <div class="collapsed:ml-0 ml-6">
+                <x-ui.branched-navmenu nested sort="moveFolder" :sort-group="'note-folders-'.$folder->id">
                     @foreach ($children as $childNode)
                         @include('notes::components.sidebar.folder-node', [
                             'node' => $childNode,

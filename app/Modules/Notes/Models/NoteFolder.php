@@ -3,10 +3,12 @@
 namespace App\Modules\Notes\Models;
 
 use App\Models\User;
+use App\Modules\Notes\Concerns\HasPosition;
 use App\Modules\Notes\Database\Factories\NoteFolderFactory;
 use App\Modules\Notes\Observers\NoteFolderObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -35,24 +36,8 @@ class NoteFolder extends Model
     /** @use HasFactory<NoteFolderFactory> */
     use HasFactory;
 
+    use HasPosition;
     use SoftDeletes;
-
-    protected static function booted(): void
-    {
-        static::creating(function (NoteFolder $folder): void {
-            if ($folder->position !== null) {
-                return;
-            }
-
-            $query = static::query()->where('user_id', $folder->user_id);
-
-            $folder->parent_folder_id === null
-                ? $query->whereNull('parent_folder_id')
-                : $query->where('parent_folder_id', $folder->parent_folder_id);
-
-            $folder->position = (int) ($query->max('position') ?? -1) + 1;
-        });
-    }
 
     /**
      * @param  Builder<NoteFolder>  $query
@@ -63,42 +48,18 @@ class NoteFolder extends Model
         return $query->orderBy('position')->orderBy('id');
     }
 
-    public function moveToPosition(int $position): static
+    #[Scope]
+    protected function trashedRoots(Builder $query): void
     {
-        DB::transaction(function () use ($position): void {
-            $siblingFolders = static::query()
-                ->where('user_id', $this->user_id)
-                ->when(
-                    $this->parent_folder_id === null,
-                    fn (Builder $query) => $query->whereNull('parent_folder_id'),
-                    fn (Builder $query) => $query->where('parent_folder_id', $this->parent_folder_id),
-                )
-                ->orderBy('position')
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get(['id', 'position']);
-            $currentPositions = $siblingFolders->pluck('position', 'id');
-            $orderedIds = $siblingFolders->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $query
+            ->onlyTrashed()
+            ->whereDoesntHave('parentFolder', fn (Builder $query) => $query->onlyTrashed());
+    }
 
-            $orderedIds = array_values(array_filter(
-                $orderedIds,
-                fn (int $id): bool => $id !== $this->id,
-            ));
-
-            $index = max(0, min($position, count($orderedIds)));
-            array_splice($orderedIds, $index, 0, [$this->id]);
-
-            foreach ($orderedIds as $newPosition => $id) {
-                if ((int) $currentPositions->get($id) !== $newPosition) {
-                    $this->newQuery()->whereKey($id)->toBase()->update(['position' => $newPosition]);
-                }
-            }
-
-            $this->position = $index;
-            $this->syncOriginalAttribute('position');
-        });
-
-        return $this;
+    /** @return list<string> */
+    protected function positionGroupColumns(): array
+    {
+        return ['user_id', 'parent_folder_id'];
     }
 
     /**

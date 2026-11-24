@@ -12,7 +12,7 @@ class NotesServiceProvider extends ServiceProvider
     {
         $modulePath = dirname(__DIR__);
 
-        $this->loadMigrationsFrom($modulePath.'/database/migrations');
+        $this->loadMigrationsFrom($modulePath.'/Database/Migrations');
         $this->loadRoutesFrom($modulePath.'/routes.php');
         $this->loadViewsFrom($modulePath.'/resources/views', 'notes');
 

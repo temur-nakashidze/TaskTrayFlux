@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Task\Models\Project;
-use App\Modules\Task\Models\Task;
+use App\Modules\Tasks\Models\Project;
+use App\Modules\Tasks\Models\Task;
 use Livewire\Livewire;
 
 test('completing a shelf task updates the task rather than its tray', function () {
@@ -30,7 +30,7 @@ test('completing a shelf task updates the task rather than its tray', function (
 
     $this->actingAs($user);
 
-    Livewire::test('task::components.project.trays', ['owner' => $shelf])
+    Livewire::test('tasks::components.project.trays', ['owner' => $shelf])
         ->call('completeTask', $task->id)
         ->assertHasNoErrors();
 
