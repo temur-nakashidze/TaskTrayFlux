@@ -117,30 +117,30 @@ new class extends Component
 
     @if ($staleSourceUrl !== null)
         <flux:callout variant="warning">
-            <flux:callout.heading>The note changed since this test was generated</flux:callout.heading>
+            <flux:callout.heading>The note changed since this quiz was generated</flux:callout.heading>
             <flux:callout.text>
-                This test still uses the saved snapshot.
-                <a href="{{ $staleSourceUrl }}" wire:navigate class="font-medium underline">Generate new test from updated note</a>
+                This quiz still uses the saved snapshot.
+                <a href="{{ $staleSourceUrl }}" wire:navigate class="font-medium underline">Generate a new quiz from the updated note</a>
             </flux:callout.text>
         </flux:callout>
     @endif
 
     @if ($quiz->status === \App\Modules\Quiz\Enums\QuizStatus::Pending)
         <flux:card>
-            <flux:text>Your test is waiting to be generated.</flux:text>
+            <flux:text>Your quiz is waiting to be generated.</flux:text>
         </flux:card>
     @elseif ($quiz->status === \App\Modules\Quiz\Enums\QuizStatus::Generating)
         <flux:card class="flex flex-col gap-3">
-            <flux:heading size="lg">Generating your test</flux:heading>
+            <flux:heading size="lg">Generating your quiz</flux:heading>
             <flux:text>This page will update automatically when generation is complete.</flux:text>
-            <div role="progressbar" aria-label="Generating test" class="h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+            <div role="progressbar" aria-label="Generating quiz" class="h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
                 <div class="h-full w-1/3 animate-pulse rounded-full bg-blue-600 dark:bg-blue-400"></div>
             </div>
         </flux:card>
     @elseif ($quiz->status === \App\Modules\Quiz\Enums\QuizStatus::Failed)
         <flux:card class="flex flex-col gap-4">
             <flux:callout variant="danger">
-                <flux:callout.heading>Test generation failed</flux:callout.heading>
+                <flux:callout.heading>Quiz generation failed</flux:callout.heading>
                 <flux:callout.text>{{ $quiz->error_message }}</flux:callout.text>
             </flux:callout>
             <div>

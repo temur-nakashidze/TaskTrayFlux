@@ -21,7 +21,10 @@ new class extends Component
     #[On('tray-deleted')]
     #[On('project-updated')]
     #[On('tasks-restored')]
-    public function refresh(): void {}
+    public function refresh(): void
+    {
+        $this->project->refresh();
+    }
 
     public function render()
     {

@@ -9,10 +9,10 @@ use App\Modules\Quiz\Models\QuizFolder;
 
 final class UpdateQuizFolder
 {
-    public function handle(User $user, int $folderId, string $name): QuizFolder
+    public function handle(User $user, int $folderId, string $name, string $color): QuizFolder
     {
         $folder = $user->quizFolders()->findOrFail($folderId);
-        $folder->update(['name' => $name]);
+        $folder->update(['name' => $name, 'color' => $color]);
 
         return $folder;
     }

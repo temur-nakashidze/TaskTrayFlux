@@ -120,7 +120,7 @@ new class extends Component
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-8">
     <header class="flex flex-col gap-2">
         <flux:heading size="xl">Default generation settings</flux:heading>
-        <flux:subheading>These defaults will be reused whenever you create a new test.</flux:subheading>
+        <flux:subheading>These defaults will be reused whenever you create a new quiz.</flux:subheading>
     </header>
 
     <flux:card class="flex flex-col gap-6">

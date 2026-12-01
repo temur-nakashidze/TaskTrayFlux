@@ -2,26 +2,7 @@
     'value' => null,
     'size' => 'base',
     'square' => false,
-    'colors' => [
-        'slate' => 'bg-slate-500',
-        'red' => 'bg-red-500',
-        'orange' => 'bg-orange-500',
-        'amber' => 'bg-amber-500',
-        'yellow' => 'bg-yellow-500',
-        'lime' => 'bg-lime-500',
-        'green' => 'bg-green-500',
-        'emerald' => 'bg-emerald-500',
-        'teal' => 'bg-teal-500',
-        'cyan' => 'bg-cyan-500',
-        'sky' => 'bg-sky-500',
-        'blue' => 'bg-blue-500',
-        'indigo' => 'bg-indigo-500',
-        'violet' => 'bg-violet-500',
-        'purple' => 'bg-purple-500',
-        'fuchsia' => 'bg-fuchsia-500',
-        'pink' => 'bg-pink-500',
-        'rose' => 'bg-rose-500',
-    ],
+    'colors' => \App\Modules\Shared\Enums\PaletteColor::swatches(),
 ])
 
 @php
@@ -65,8 +46,9 @@
     <flux:button x-ref="trigger" size="{{ $size }}" x-on:click="toggle()" variant="outline" aria-label="Choose color"
         class="{{ $squarePadding }}">
         @foreach ($colors as $name => $bg)
+            @php($swatchStyle = str_starts_with($bg, 'var(') ? "background-color: {$bg}" : null)
             <span x-show="value === '{{ $name }}'" x-cloak
-                class="size-4 rounded-full {{ $bg }}"></span>
+                class="size-4 rounded-full {{ $swatchStyle ? '' : $bg }}" :style="@js($swatchStyle)"></span>
             @if (!$square)
                 <span x-show="value === '{{ $name }}'" x-cloak>{{ $name }}</span>
             @endif
@@ -82,8 +64,10 @@
         class="m-0 inset-auto overflow-visible rounded-lg border border-zinc-200 bg-white p-2 shadow-lg dark:border-zinc-700 dark:bg-zinc-800">
         <div class="grid grid-cols-6 gap-1.5">
             @foreach ($colors as $name => $bg)
+                @php($swatchStyle = str_starts_with($bg, 'var(') ? "background-color: {$bg}" : null)
                 <button type="button" title="{{ ucfirst($name) }}" x-on:click="pick('{{ $name }}')"
-                    class="grid size-6 place-items-center rounded-full {{ $bg }} outline-offset-2 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-white">
+                    class="grid size-6 place-items-center rounded-full {{ $swatchStyle ? '' : $bg }} outline-offset-2 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-white"
+                    :style="@js($swatchStyle)">
                     <flux:icon.check variant="micro" class="size-3.5 text-white"
                         x-show="value === '{{ $name }}'" x-cloak />
                 </button>

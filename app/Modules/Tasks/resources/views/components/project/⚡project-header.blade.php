@@ -4,12 +4,14 @@ use App\Modules\Tasks\Actions\Project\UpdateProject;
 use App\Modules\Tasks\Models\Project;
 use App\Modules\Tasks\Models\Shelf;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
 
 new class extends Component
 {
+    #[Locked]
     public Project $project;
 
     public ?Shelf $shelf = null;
@@ -18,10 +20,16 @@ new class extends Component
 
     public string $projectName = '';
 
+    public bool $showWorkbench = true;
+
+    public bool $showShelves = true;
+
     public function mount()
     {
         $this->projectName = $this->project->name;
         $this->onWorkbench = request()->routeIs('workbench');
+        $this->showWorkbench = $this->project->show_workbench;
+        $this->showShelves = $this->project->show_shelves;
     }
 
     #[Computed]
@@ -52,17 +60,38 @@ new class extends Component
         $this->dispatch('project-updated');
     }
 
+    public function saveVisibilitySettings(): void
+    {
+        $validated = $this->validate([
+            'showWorkbench' => ['required', 'boolean'],
+            'showShelves' => ['required', 'boolean'],
+        ]);
+
+        $project = auth()->user()->projects()->findOrFail($this->project->getKey());
+        $project->update([
+            'show_workbench' => $validated['showWorkbench'],
+            'show_shelves' => $validated['showShelves'],
+        ]);
+
+        $this->project = $project;
+
+        $this->dispatch('project-visibility-updated');
+        $this->dispatch('project-updated');
+    }
+
     #[On('project-updated')]
     public function refresh(): void {}
 };
 ?>
 <div>
     <div class="sticky top-0 z-60 -mx-8 mb-8 flex items-center justify-between gap-2 border-b border-zinc-200/50 px-6 py-5 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-800/10">
-        <x-tasks::project.workbench-button
-            :project="$project"
-            :count="$this->workbenchTasksCount"
-            :active="$onWorkbench"
-        />
+        @if ($project->show_workbench)
+            <x-tasks::project.workbench-button
+                :project="$project"
+                :count="$this->workbenchTasksCount"
+                :active="$onWorkbench"
+            />
+        @endif
         @if ($shelf)
             <flux:button
                 href="{{ route('project', $project) }}"

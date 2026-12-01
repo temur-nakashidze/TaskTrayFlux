@@ -4,6 +4,7 @@
     'sort' => null,
     'sortGroup' => null,
     'nested' => false,
+    'depth' => 0,
     'hrefLabel' => null,
     // Replaces the default line colour on the ROOT menu, e.g. "[--branch:var(--color-red-300)]"
     'branchLineClass' => null,
@@ -27,16 +28,14 @@
 @else
     <nav>
         {{-- Collapsed: icon on top, action button below, label stays for screen readers only --}}
-        <div class="collapsed:mb-2 collapsed:flex-col collapsed:justify-center collapsed:gap-1 mb-3 flex items-center justify-between">
+        <div
+            class="collapsed:flex-col collapsed:justify-center collapsed:gap-1 mb-2 flex items-center justify-between px-1">
             @if ($href)
-                <a
-                    href="{{ $href }}"
-                    wire:navigate
+                <a href="{{ $href }}" wire:navigate
                     @if ($hrefLabel) aria-label="{{ $hrefLabel }}" @endif
-                    class="flex items-center gap-2"
-                >
-            @else
-                <flux:heading size="md" class="flex items-center gap-2" variant="subtle">
+                    class="flex items-center gap-1">
+                @else
+                    <flux:heading size="md" class="flex items-center gap-1 font-normal!" variant="subtle">
             @endif
 
             @isset($icon)
@@ -57,12 +56,11 @@
         </div>
 
         {{-- ml-3 = centre of the size-6 heading icon, so the trunk leaves its bottom-left corner --}}
-        <ul {{
-            $attributes->merge($sortAttributes)->class([
-                'ml-3 text-sm collapsed:ml-0 collapsed:flex collapsed:flex-col collapsed:items-center collapsed:gap-1.5',
-                $branchLineClass ?? '[--branch:var(--color-zinc-200)] dark:[--branch:var(--color-zinc-800)]',
-            ])
-        }}>
+        <ul
+            {{ $attributes->merge($sortAttributes)->class([
+                    'ml-1.5 text-sm collapsed:ml-0 collapsed:flex collapsed:flex-col collapsed:items-center collapsed:gap-1.5',
+                    $branchLineClass ?? '[--branch:var(--color-zinc-200)] dark:[--branch:var(--color-zinc-800)]',
+                ]) }}>
             {{ $slot }}
         </ul>
     </nav>

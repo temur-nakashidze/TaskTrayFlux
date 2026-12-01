@@ -8,19 +8,48 @@
 <body x-data="{
     activeModule: Alpine.$persist('task').as('sidebar-module'),
     contextualSidebarCollapsed: Alpine.$persist(false).as('contextual-sidebar-collapsed'),
+    modulePaths: {
+        notes: @js(trim(parse_url(route('notes.index', absolute: false), PHP_URL_PATH), '/')),
+        quizzes: @js(trim(parse_url(route('quiz.index', absolute: false), PHP_URL_PATH), '/')),
+        quizAttempts: 'quiz-attempts',
+        taskProjects: 'project',
+    },
+    init() {
+        this.syncModuleWithLocation();
+
+        if (!window.sidebarModuleNavigationListenerInstalled) {
+            window.sidebarModuleNavigationListenerInstalled = true;
+            document.addEventListener('livewire:navigated', () => {
+                Alpine.$data(document.body).syncModuleWithLocation();
+            });
+        }
+    },
+    syncModuleWithLocation() {
+        const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+        const matches = (prefix) => path === prefix || path.startsWith(prefix + '/');
+
+        if (matches(this.modulePaths.notes)) {
+            this.activeModule = 'notes';
+        } else if (matches(this.modulePaths.quizzes) || matches(this.modulePaths.quizAttempts)) {
+            this.activeModule = 'quiz';
+        } else if (path === '' || path === 'dashboard' || matches(this.modulePaths.taskProjects)) {
+            this.activeModule = 'task';
+        }
+    },
 }" class="min-h-screen bg-zinc-100 subpixel-antialiased dark:bg-zinc-900">
     <flux:sidebar x-bind:class="contextualSidebarCollapsed ? 'w-37!' : 'w-80'"
         class="w-84 gap-0! overflow-x-clip bg-zinc-100 px-0 py-0 transition-[width] duration-300 ease-in-out motion-reduce:transition-none dark:bg-zinc-900"
         style="view-transition-name: sidebar" sticky collapsible="mobile">
         <div class="flex min-h-0 flex-1">
             <div
-                class="my-2 ml-2 flex shrink-0 flex-col items-center rounded-sm border border-zinc-200/70 bg-zinc-50/80 p-3 shadow-md shadow-zinc-800/5 dark:border-zinc-800 dark:bg-zinc-800/50">
+                class="my-2 ml-2 flex shrink-0 flex-col items-center rounded-lg border border-zinc-200/70 bg-zinc-50/80 p-2 shadow-md shadow-zinc-800/5 dark:border-zinc-800 dark:bg-zinc-800/50">
+
                 <x-app-logo :sidebar="true" />
 
                 <x-ui.module-switcher model="activeModule">
                     <x-ui.module-switcher.item value="task" label="Task module" icon="kanban-ph" />
                     <x-ui.module-switcher.item value="notes" label="Notes module" icon="note-ph" />
-                    <x-ui.module-switcher.item value="quiz" label="Tests module" icon="graduation-cap-ph" />
+                    <x-ui.module-switcher.item value="quiz" label="Quizzes module" icon="graduation-cap-ph" />
                 </x-ui.module-switcher>
 
                 <div class="mt-auto flex flex-col items-center gap-1">
@@ -55,31 +84,28 @@
 
             <div id="sidebar-context-panel"
                 x-bind:data-flux-sidebar-collapsed-desktop="contextualSidebarCollapsed ? '' : null"
-                class="flex h-full flex-1 flex-col px-4 py-7">
-                <section x-show="activeModule === 'task'" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-                    <div class="mb-6 flex items-center gap-2">
-                        <flux:heading size="xl" class="font-display!"
-                            x-bind:class="contextualSidebarCollapsed ? 'hidden' : 'block'" variant="muted">Tasks
-                        </flux:heading>
-                        <flux:icon name="kanban-ph" variant="duotone" />
-                    </div>
+                class="flex h-full flex-1 flex-col px-4 py-2">
+                <x-ui.module-sidebar-section module="task" title="Tasks" icon="kanban-ph">
+                    <x-ui.sidebar-action :href="route('dashboard')" active-when="dashboard" icon="tray-arrow-down-ph"
+                        variant="light" wire:navigate>
+                        Drop Zone
+                    </x-ui.sidebar-action>
                     <livewire:tasks::components.sidebar.projects-list />
                     <livewire:tagging::components.sidebar.manager module="task" />
-                </section>
+                </x-ui.module-sidebar-section>
 
-                <section x-show="activeModule === 'notes'" x-cloak
-                    class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-                    <div x-bind:class="contextualSidebarCollapsed ? 'hidden' : 'block mb-6'">
-                        <flux:heading size="xl" class="font-display!" variant="muted">Notes</flux:heading>
-                    </div>
+                <x-ui.module-sidebar-section module="notes" title="Notes" icon="kanban-ph" cloak>
+                    <x-ui.sidebar-action :href="route('notes.index')" active-when="dashboard" icon="notebook-ph" variant="light"
+                        wire:navigate>
+                        Notebook
+                    </x-ui.sidebar-action>
                     <livewire:notes::components.sidebar.folders />
                     <livewire:tagging::components.sidebar.manager module="notes" />
-                </section>
+                </x-ui.module-sidebar-section>
 
-                <section x-show="activeModule === 'quiz'" x-cloak
-                    class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-                    <livewire:quiz::components.sidebar.folders />
-                </section>
+                <x-ui.module-sidebar-section module="quiz" title="Quizzes" cloak>
+                    <livewire:quiz::components.sidebar.topics />
+                </x-ui.module-sidebar-section>
             </div>
         </div>
     </flux:sidebar>

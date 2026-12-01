@@ -16,6 +16,13 @@
             @endforeach
         </flux:radio.group>
 
+        <div class="space-y-4">
+            <flux:switch wire:model="showWorkbench" label="Show Workbench"
+                description="Keep the Workbench shortcut and task controls visible. Workbench data and timers remain saved while hidden." />
+            <flux:switch wire:model="showShelves" label="Show Shelves"
+                description="Show shelves on the project page. You can change this later in project settings." />
+        </div>
+
         <div class="flex gap-2">
             <flux:spacer />
             <flux:modal.close>

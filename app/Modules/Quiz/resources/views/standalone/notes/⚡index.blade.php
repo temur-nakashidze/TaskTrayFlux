@@ -95,7 +95,7 @@ new class extends Component
 <div class="mx-auto flex w-full max-w-5xl flex-col gap-8">
     <header class="flex flex-col gap-2">
         <flux:heading size="xl">Notes</flux:heading>
-        <flux:subheading>Save Markdown notes to use as sources for practice tests.</flux:subheading>
+        <flux:subheading>Save Markdown notes to use as sources for practice quizzes.</flux:subheading>
     </header>
 
     <flux:card>

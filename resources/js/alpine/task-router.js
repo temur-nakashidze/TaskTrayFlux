@@ -20,13 +20,13 @@ const findNamed = (list, text) => {
 
 // second level: the project's shelves and its own trays
 const dests = (p) => [
-    ...(p.shelves ?? []).map((s) => ({
+    ...(p.shelves ?? []).filter((s) => s.trays.length > 0).map((s) => ({
         kind: "shelf",
-        tint: p.tint,
+        tintStyle: p.tintStyle,
         id: s.id,
         name: s.name,
     })),
-    ...p.trays.map((t) => ({ kind: "tray", tint: p.tint, ...t })),
+    ...p.trays.map((t) => ({ kind: "tray", tintStyle: p.tintStyle, ...t })),
 ];
 
 export default (projects = [], tags = [], mode = "all") => {
@@ -125,7 +125,12 @@ export default (projects = [], tags = [], mode = "all") => {
 
             if (this.depth === 0) {
                 return this.projects
-                    .filter((x) => fuzzy(a, x.name))
+                    .filter(
+                        (x) =>
+                            fuzzy(a, x.name) &&
+                            (x.trays.length > 0 ||
+                                x.shelves.some((shelf) => shelf.trays.length > 0)),
+                    )
                     .map((x) => ({ kind: "project", ...x }));
             }
             if (!this.project) return [];
@@ -137,7 +142,7 @@ export default (projects = [], tags = [], mode = "all") => {
                 return this.shelf.trays
                     .map((t) => ({
                         kind: "tray",
-                        tint: this.project.tint,
+                        tintStyle: this.project.tintStyle,
                         ...t,
                     }))
                     .filter((x) => fuzzy(c, x.name));
@@ -223,6 +228,16 @@ export default (projects = [], tags = [], mode = "all") => {
                 this.open = false;
                 return;
             }
+
+            const destinationHasTrays = this.shelf
+                ? this.shelf.trays.length > 0
+                : this.project.trays.length > 0;
+
+            if (!destinationHasTrays) {
+                this.open = false;
+                return;
+            }
+
             this.route = {
                 project: this.project,
                 shelf: this.shelf,

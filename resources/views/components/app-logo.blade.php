@@ -19,11 +19,6 @@
                 {{ config('app.name', 'Laravel') }}
             </flux:heading>
         @endif
-        <div class=" absolute inset group-hover:block">
-            <flux:button size="sm" variant="subtle"
-                x-on:click="contextualSidebarCollapsed = !contextualSidebarCollapsed" icon="sidebar-ph">
-            </flux:button>
-        </div>
     </div>
 @else
     <flux:brand :name="config('app.name', 'Laravel')" {{ $attributes }}>

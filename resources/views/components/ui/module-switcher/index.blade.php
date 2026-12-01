@@ -5,6 +5,6 @@
     'navLabel' => 'Modules',
 ])
 
-<nav aria-label="{{ $navLabel }}" {{ $attributes->class('mt-4 flex w-full flex-col items-center gap-2') }}>
+<nav aria-label="{{ $navLabel }}" {{ $attributes->class('mt-4 flex w-full flex-col items-center gap-4') }}>
     {{ $slot }}
 </nav>

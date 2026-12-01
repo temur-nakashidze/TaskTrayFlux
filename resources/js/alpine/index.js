@@ -5,6 +5,7 @@ import newProject from "./new-project.js";
 import taskRouter from "./task-router.js";
 import markdownEditor from "./markdown-editor.js";
 import branchedNavItem from "./branched-navmenu.js";
+import taskMoveMenu from "./task-move-menu.js";
 
 document.addEventListener("alpine:init", () => {
     Alpine.data("taskTimer", taskTimer);
@@ -14,4 +15,5 @@ document.addEventListener("alpine:init", () => {
     Alpine.data("taskRouter", taskRouter);
     Alpine.data("markdownEditor", markdownEditor);
     Alpine.data("branchedNavItem", branchedNavItem);
+    Alpine.data("taskMoveMenu", taskMoveMenu);
 });

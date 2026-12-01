@@ -26,7 +26,7 @@
                 :class="i === active && 'bg-zinc-100 dark:bg-zinc-700'"
                 class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm"
             >
-                <span class="inline-flex shrink-0" :class="item.tint">
+                <span class="inline-flex shrink-0" :class="item.tint" :style="item.tintStyle ? { color: item.tintStyle } : null">
                     <flux:icon.panels-top-left x-show="item.kind === 'project'" variant="micro" class="size-4" />
                     <flux:icon.inbox x-show="item.kind === 'tray'" variant="micro" class="size-4" />
                     <flux:icon.user x-show="item.kind === 'shelf'" variant="micro" class="size-4" />
@@ -53,7 +53,7 @@
             class="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-xs text-zinc-500"
         >
             <span x-show="route" class="inline-flex items-center gap-1.5">
-                <span class="size-2 rounded-full" :class="route?.project.tint"></span>
+                <span class="size-2 rounded-full" :style="{ backgroundColor: route?.project.tintStyle }"></span>
                 <span x-text="routeLabel"></span>
             </span>
             <template x-for="(t, i) in chosen" :key="t.name">

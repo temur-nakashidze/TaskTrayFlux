@@ -286,6 +286,12 @@ new #[Layout('layouts::folder')] class extends Component
                             x-on:save="$wire.renameNote({{ $note->id }}, $event.detail)"
                             class="font-display text-2xl font-semibold! text-zinc-600 dark:text-zinc-50/70"
                         />
+                        <flux:spacer />
+                        <livewire:quiz::widgets.source-quizzes
+                            :source="$note"
+                            :compact="true"
+                            :key="'note-quiz-action-'.$note->id"
+                        />
                     </x-notes::folder-header>
 
                     <x-tagging::ui.badges :tags="$note->tags" />

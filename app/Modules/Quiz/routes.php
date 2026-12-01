@@ -21,6 +21,10 @@ Route::middleware(config('quiz.middleware'))
             ->whereNumber('folder')
             ->name('folder');
 
+        Route::livewire('/topic/{topic}', 'quiz::quizzes.index')
+            ->whereNumber('topic')
+            ->name('topic');
+
         Route::livewire('/{quiz}', 'quiz::quizzes.show')
             ->whereNumber('quiz')
             ->name('show');

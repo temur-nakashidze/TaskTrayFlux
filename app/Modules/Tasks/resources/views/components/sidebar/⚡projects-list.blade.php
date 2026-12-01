@@ -32,6 +32,10 @@ new class extends Component
 
     public ?string $projectColor = null;
 
+    public bool $showWorkbench = true;
+
+    public bool $showShelves = true;
+
     public function mount(): void
     {
         $this->routeName = request()->route()?->getName();
@@ -48,17 +52,7 @@ new class extends Component
     #[Computed]
     public function projects()
     {
-        return auth()
-            ->user()
-            ->projects()
-            ->ordered()
-            ->with([
-                'trays' => fn ($q) => $q->ordered(),
-                'shelves' => fn ($q) => $q->ordered(),
-            ])
-            ->withExists('workbench')
-            ->withCount('workbenchTasks')
-            ->get();
+        return auth()->user()->projects()->ordered()->get();
     }
 
     public function moveProject(int $id, int $position): void
@@ -89,11 +83,15 @@ new class extends Component
         $this->validate();
         $name = $this->projectName;
         $template = $this->selectedTemplate;
+        $this->validate([
+            'showWorkbench' => ['required', 'boolean'],
+            'showShelves' => ['required', 'boolean'],
+        ]);
 
         $trays = config("projects.templates.{$template}.trays");
         abort_if($trays === null, 422);
 
-        $project = $action->handle(auth()->user(), $name, $this->projectColor, $trays);
+        $project = $action->handle(auth()->user(), $name, $this->projectColor, $trays, $this->showWorkbench, $this->showShelves);
 
         return $this->redirectRoute('project', $project, navigate: true);
     }
@@ -103,7 +101,7 @@ new class extends Component
         $project = auth()->user()->projects()->findOrFail($project->getKey());
         $this->selectedId = $project->id;
         $this->projectName = $project->name;
-        $this->projectColor = $project->color->value;
+        $this->projectColor = $project->color?->value;
         $this->modal('edit-project')->show();
     }
 
@@ -147,22 +145,16 @@ new class extends Component
         $action->handle($project);
     }
 
-    #[On('workbench-updated')]
-    public function refreshWorkbenchCounts(): void {}
+    #[On('project-visibility-updated')]
+    public function refreshProjectVisibility(): void
+    {
+        unset($this->projects);
+    }
 };
 ?>
 
 <div x-data="newProject({{ \Illuminate\Support\Js::from($this->templates) }})">
-    <x-ui.branched-navmenu
-        label="Projects"
-        sort="moveProject"
-        sort-group="branched-projects"
-        :branch-count="$this->projects->count()"
-    >
-        <x-slot:icon>
-            <flux:icon name="briefcase-ph" variant="duotone" />
-        </x-slot:icon>
-
+    <x-ui.branched-navmenu label="Projects" sort="moveProject" sort-group="branched-projects" :branch-count="$this->projects->count()">
         <x-slot:action>
             <flux:modal.trigger name="add-project">
                 <flux:button icon="plus" variant="ghost" size="xs" aria-label="New project" />
@@ -174,28 +166,8 @@ new class extends Component
                     in_array($routeName, ['project', 'workbench', 'blueprint', 'shelf'], true) &&
                     $routeProjectId === (int) $project->getKey();
             @endphp
-            <x-ui.branched-navmenu.item
-                :item-id="$project->id"
-                :label="$project->name"
-                :active="$isCurrent"
-                :href="route('project', $project)"
-                :color="$project->color"
-                handle
-                context
-            >
-                <x-slot:count>
-                    @if ($project->workbench_exists)
-                        <flux:button
-                            :href="$isCurrent && $routeName === 'workbench' ? null : route('workbench', $project)"
-                            :disabled="$isCurrent && $routeName === 'workbench'"
-                            size="xs"
-                            variant="filled-bordered"
-                            color="{{ $project->color }}"
-                        >
-                            {{ $project->workbench_tasks_count }}
-                        </flux:button>
-                    @endif
-                </x-slot:count>
+            <x-ui.branched-navmenu.item :item-id="$project->id" :label="$project->name" :active="$isCurrent" :href="route('project', $project)"
+                :color="$project->color" icon="cube-ph" context>
                 <x-slot:context-menu>
                     <x-ui.context-menu.item icon="square-dashed-text" wire:click="addBlueprint({{ $project->id }})">
                         Create Blueprint
@@ -204,23 +176,17 @@ new class extends Component
                         Edit
                     </x-ui.context-menu.item>
 
-                    <x-ui.context-menu.item
-                        icon="trash"
-                        danger
-                        x-on:click="$wire.confirmDelete({{ $project->id }}, {{ $isCurrent ? 'true' : 'false' }})"
-                    >
+                    <x-ui.context-menu.item icon="trash" danger
+                        x-on:click="$wire.confirmDelete({{ $project->id }}, {{ $isCurrent ? 'true' : 'false' }})">
                         Delete
                     </x-ui.context-menu.item>
                 </x-slot:context-menu>
             </x-ui.branched-navmenu.item>
 
         @empty
-            <x-ui.empty-state
-                icon="panels-top-left"
-                heading="No projects yet"
+            <x-ui.empty-state icon="panels-top-left" heading="No projects yet"
                 description="Create a project to start organizing your trays and tasks."
-                class="py-6 in-data-flux-sidebar-collapsed-desktop:hidden"
-            >
+                class="py-6 in-data-flux-sidebar-collapsed-desktop:hidden">
                 <x-slot:action>
                     <flux:modal.trigger name="add-project">
                         <flux:button icon="plus" size="sm" variant="filled">Create project</flux:button>
@@ -235,7 +201,8 @@ new class extends Component
             <div class="space-y-4">
                 <flux:heading size="lg">Delete "{{ $this->deleting->name }}"?</flux:heading>
                 <flux:text>
-                    This permanently deletes {{ $this->deleting->trays_count }} trays and {{ $this->deleting->tasks_count }} tasks,
+                    This permanently deletes {{ $this->deleting->trays_count }} trays and
+                    {{ $this->deleting->tasks_count }} tasks,
                     including their time entries. This can't be undone.
                 </flux:text>
                 <div class="flex gap-2">

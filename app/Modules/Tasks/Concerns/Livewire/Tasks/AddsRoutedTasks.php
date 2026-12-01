@@ -31,6 +31,8 @@ trait AddsRoutedTasks
             default => $owner->trays()->ordered('asc')->first(),
         };
 
+        abort_if($owner !== null && $tray === null, 422);
+
         $action->handle($user, $title, tray: $tray, project: $project, tags: $tags);
 
         $this->dispatch('tasks-changed');

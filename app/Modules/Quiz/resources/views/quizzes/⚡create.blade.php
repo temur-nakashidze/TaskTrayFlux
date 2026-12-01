@@ -62,12 +62,12 @@ new class extends Component
         $this->prefillSettingsFromQuery();
         $this->selectedSectionIds = array_values((array) ($this->settings['section_ids'] ?? []));
         $this->selectSections = $this->selectedSectionIds !== [];
-        $folder = request()->query('folder');
+        $topic = request()->query('topic') ?? request()->query('folder');
 
-        if ($folder !== null) {
-            abort_unless(is_string($folder) && ctype_digit($folder), 404);
+        if ($topic !== null) {
+            abort_unless(is_string($topic) && ctype_digit($topic), 404);
 
-            $folderId = Auth::user()->quizFolders()->whereKey($folder)->value('id');
+            $folderId = Auth::user()->quizFolders()->whereKey($topic)->value('id');
             abort_if($folderId === null, 404);
 
             $this->folderId = (int) $folderId;
@@ -295,7 +295,7 @@ new class extends Component
                 'answerRevealOptions' => AnswerReveal::cases(),
             ])
             ->layout((string) config('quiz.layout'), [
-                'title' => 'Create a test',
+                'title' => 'Create a quiz',
             ]);
     }
 
@@ -457,7 +457,7 @@ new class extends Component
     <header class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-col gap-2">
-                <flux:heading size="xl">Create a test</flux:heading>
+                <flux:heading size="xl">Create a quiz</flux:heading>
                 <flux:subheading>Choose a source, then configure the questions to generate.</flux:subheading>
             </div>
             <flux:button :href="route('quiz.settings')" wire:navigate variant="ghost">Default settings</flux:button>
@@ -512,7 +512,7 @@ new class extends Component
                 @endif
             @else
                 <flux:field>
-                    <flux:label>Test title</flux:label>
+                    <flux:label>Quiz title</flux:label>
                     <flux:input wire:model="quizTitle" maxlength="255" />
                     <flux:error name="quizTitle" />
                 </flux:field>
@@ -560,7 +560,7 @@ new class extends Component
             </div>
 
             <flux:field>
-                <flux:label>Test title</flux:label>
+                <flux:label>Quiz title</flux:label>
                 <flux:input wire:model="quizTitle" maxlength="255" />
                 <flux:error name="quizTitle" />
             </flux:field>
@@ -630,7 +630,7 @@ new class extends Component
                     </flux:select>
                     <flux:error name="settings.model" />
                     @if ($models === [])
-                        <flux:text size="sm" class="text-amber-700 dark:text-amber-300">Configure an allowed model in quiz.models before generating tests.</flux:text>
+                        <flux:text size="sm" class="text-amber-700 dark:text-amber-300">Configure an allowed model in quiz.models before generating quizzes.</flux:text>
                     @endif
                 </flux:field>
 
@@ -667,7 +667,7 @@ new class extends Component
 
             <div>
                 <flux:button type="button" variant="primary" wire:click="createQuiz">
-                    Generate test
+                    Generate quiz
                 </flux:button>
             </div>
         </flux:card>

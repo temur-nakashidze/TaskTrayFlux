@@ -6,6 +6,7 @@ namespace App\Modules\Quiz\Models;
 
 use App\Models\User;
 use App\Modules\Quiz\Factories\QuizFolderFactory;
+use App\Modules\Shared\Enums\PaletteColor;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,14 +21,20 @@ use Illuminate\Support\Facades\DB;
  * @property int $user_id
  * @property int|null $parent_folder_id
  * @property string $name
+ * @property PaletteColor|null $color
  * @property int $position
  */
-#[Fillable(['user_id', 'parent_folder_id', 'name', 'position'])]
+#[Fillable(['user_id', 'parent_folder_id', 'name', 'color', 'position'])]
 #[UseFactory(QuizFolderFactory::class)]
 class QuizFolder extends Model
 {
     /** @use HasFactory<QuizFolderFactory> */
     use HasFactory;
+
+    protected function casts(): array
+    {
+        return ['color' => PaletteColor::class];
+    }
 
     /**
      * @param  Builder<QuizFolder>  $query

@@ -81,7 +81,7 @@ class CreateQuiz
             $seconds = RateLimiter::availableIn($key);
 
             throw ValidationException::withMessages([
-                'title' => 'You have reached the generation limit. Please wait '.max(1, (int) ceil($seconds / 60)).' minute(s) before creating another test.',
+                'title' => 'You have reached the generation limit. Please wait '.max(1, (int) ceil($seconds / 60)).' minute(s) before creating another quiz.',
             ]);
         }
 

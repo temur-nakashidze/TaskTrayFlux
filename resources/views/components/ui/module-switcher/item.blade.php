@@ -15,7 +15,7 @@
     {{ $attributes->class('flex size-10 items-center justify-center rounded-md border border-transparent transition-colors cursor-pointer') }}
     @if ($label) aria-label="{{ $label }}" title="{{ $label }}" @endif>
     @if ($icon)
-        <flux:icon :name="$icon" variant="duotone" class="size-6" />
+        <flux:icon :name="$icon" variant="duotone" class="size-7" />
     @endif
     {{ $slot }}
 </button>

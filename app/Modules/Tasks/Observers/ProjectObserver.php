@@ -14,10 +14,6 @@ class ProjectObserver
     {
         $project->workbench()->create();
         $project->blueprint()->create();
-        $project->trays()->create([
-            'name' => 'Unsorted',
-            'position' => 0,
-        ]);
     }
 
     /**

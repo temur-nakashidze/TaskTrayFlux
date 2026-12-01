@@ -10,4 +10,14 @@ enum Difficulty: string
     case Medium = 'medium';
     case Hard = 'hard';
     case Mixed = 'mixed';
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::Easy => 'green',
+            self::Medium => 'amber',
+            self::Hard => 'rose',
+            self::Mixed => 'blue',
+        };
+    }
 }

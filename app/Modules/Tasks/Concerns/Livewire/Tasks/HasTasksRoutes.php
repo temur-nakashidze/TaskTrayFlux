@@ -2,7 +2,7 @@
 
 namespace App\Modules\Tasks\Concerns\Livewire\Tasks;
 
-use App\Modules\Tasks\Enums\ProjectColor;
+use App\Modules\Shared\Enums\PaletteColor;
 use Livewire\Attributes\Computed;
 
 trait HasTasksRoutes
@@ -19,7 +19,7 @@ trait HasTasksRoutes
             ->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
-                'tint' => ($p->color ?? ProjectColor::Neutral)->tint(),
+                'tintStyle' => ($p->color ?? PaletteColor::Neutral)->cssColor(400),
                 'trays' => $p->trays->map->only('id', 'name')->values(),
                 'shelves' => $p->shelves->map(fn ($s) => [
                     'id' => $s->id,

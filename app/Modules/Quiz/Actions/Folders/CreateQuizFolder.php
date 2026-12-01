@@ -9,21 +9,13 @@ use App\Modules\Quiz\Models\QuizFolder;
 
 final class CreateQuizFolder
 {
-    public function handle(User $user, string $name, ?int $parentFolderId = null): QuizFolder
+    public function handle(User $user, string $name, string $color): QuizFolder
     {
-        if ($parentFolderId !== null) {
-            $user->quizFolders()->findOrFail($parentFolderId);
-        }
-
-        $siblings = QuizFolder::query()->where('user_id', $user->getKey());
-        $parentFolderId === null
-            ? $siblings->whereNull('parent_folder_id')
-            : $siblings->where('parent_folder_id', $parentFolderId);
-
         return $user->quizFolders()->create([
-            'parent_folder_id' => $parentFolderId,
+            'parent_folder_id' => null,
             'name' => $name,
-            'position' => (int) ($siblings->max('position') ?? -1) + 1,
+            'color' => $color,
+            'position' => (int) ($user->quizFolders()->max('position') ?? -1) + 1,
         ]);
     }
 }

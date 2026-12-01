@@ -172,25 +172,11 @@ new class extends Component
 <div>
     <div class="group/note-folder-group grid">
         <div class="space-y-1">
-            <x-ui.branched-navmenu
-                label="Folders"
-                sort="moveFolder"
-                href-label="Notes workspace"
-                sort-group="note-folders-root"
-                :branch-count="count($this->folderTree)"
-            >
-                <x-slot:icon>
-                    <flux:icon name="folders-ph" variant="duotone" />
-                </x-slot:icon>
+            <x-ui.branched-navmenu label="Folders" sort="moveFolder" href-label="Notes workspace"
+                sort-group="note-folders-root" :branch-count="count($this->folderTree)">
                 <x-slot:action>
-                    <flux:button
-                        wire:click="openCreateFolder"
-                        icon="plus"
-                        variant="ghost"
-                        size="xs"
-                        aria-label="New note folder"
-                        title="New note folder"
-                    />
+                    <flux:button wire:click="openCreateFolder" icon="plus" variant="ghost" size="xs"
+                        aria-label="New note folder" title="New note folder" />
                 </x-slot:action>
 
                 @forelse ($this->folderTree as $node)
@@ -198,15 +184,13 @@ new class extends Component
                         'node' => $node,
                         'activeFolderId' => $activeFolderId,
                         'expandedFolderIds' => $this->expandedFolderIds,
+                        'depth' => 1,
                     ])
                 @empty
                     <li class="collapsed:hidden list-none px-2 py-2 text-sm text-zinc-500 dark:text-zinc-400">
                         No folders yet.
-                        <button
-                            type="button"
-                            wire:click="openCreateFolder"
-                            class="text-accent font-medium hover:underline"
-                        >
+                        <button type="button" wire:click="openCreateFolder"
+                            class="text-accent font-medium hover:underline">
                             Add one
                         </button>
                     </li>
@@ -217,7 +201,8 @@ new class extends Component
 
     <flux:modal wire:model="showFolderModal" class="md:w-96">
         <form wire:submit="saveFolder" class="space-y-6">
-            <flux:heading size="lg"> {{ $editingFolderId === null ? 'Create folder' : 'Rename folder' }} </flux:heading>
+            <flux:heading size="lg"> {{ $editingFolderId === null ? 'Create folder' : 'Rename folder' }}
+            </flux:heading>
             <flux:field>
                 <flux:label>Folder name</flux:label>
                 <flux:input wire:model="folderName" maxlength="100" />

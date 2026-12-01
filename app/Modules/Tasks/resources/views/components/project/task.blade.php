@@ -1,4 +1,4 @@
-@props(['task', 'toggleColor', 'tags', 'actions' => null, 'completed' => false, 'context' => null])
+@props(['task', 'toggleColor', 'tags', 'actions' => null, 'completed' => false, 'context' => null, 'move' => false])
 
 <flux:card.body
     {{
@@ -17,6 +17,17 @@
                 Add Note</x-ui.context-menu.item>
             <x-ui.context-menu.item icon="list-tree" x-on:click="$wire.addCut({{ $task->id }})">
                 Add Cut</x-ui.context-menu.item>
+            @if ($move)
+                <x-ui.context-menu.item
+                    icon="arrow-right"
+                    x-on:mouseenter="$dispatch('task-move-open', { taskId: {{ $task->id }}, trigger: $el })"
+                    x-on:mouseleave="$dispatch('task-move-close')"
+                    x-on:focusin="$dispatch('task-move-open', { taskId: {{ $task->id }}, trigger: $el })"
+                    x-on:click.stop.prevent="$dispatch('task-move-open', { taskId: {{ $task->id }}, trigger: $el })"
+                >
+                    Move to...
+                </x-ui.context-menu.item>
+            @endif
             <x-ui.context-menu.item icon="trash" wire:click="deleteTask({{ $task->id }})" danger>
                 Delete</x-ui.context-menu.item>
         </x-slot:menu>

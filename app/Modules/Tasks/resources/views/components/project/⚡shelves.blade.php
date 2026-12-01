@@ -108,7 +108,7 @@ new class extends Component
             </x-ui.empty-state>
         @else
             @foreach ($this->shelves as $shelf)
-                <x-tasks::project.shelf wire:sort:item="{{ $shelf->id }}" :color="$this->project->color->value" :shelf="$shelf"
+                <x-tasks::project.shelf wire:sort:item="{{ $shelf->id }}" :color="$this->project->color?->value" :shelf="$shelf"
                     wire:key="shelves-shelf-{{ $shelf->id }}"></x-project.shelf>
             @endforeach
         @endif

@@ -156,22 +156,19 @@ new class extends Component
     }
 };
 ?>
-<div class="mt-auto">
-    <flux:card x-data="{ expanded: true }" :highlight="false" variant="soft" class="bg-white/30 dark:bg-zinc-800/30"
-        size="sm" body="flush">
+<div class="mt-8">
+    <flux:card x-data="{ expanded: true }" :highlight="false" variant="muted" size="md" body="flush">
         <div class="group/tag-group in-data-flux-sidebar-collapsed-desktop:hidden" x-on:click="expanded = ! expanded">
             {{-- whole header row toggles; the buttons use .stop so they don't toggle twice --}}
             <flux:card.header class="px-2 py-2">
                 <div class="flex cursor-pointer select-none items-center gap-2">
-                    <flux:icon name="tag-ph" class="size-5 text-zinc-500 dark:text-zinc-200" variant="duotone" />
                     <flux:heading size="md" class="flex-1 text-zinc-500 font-medium dark:text-zinc-200">Tags
                     </flux:heading>
                     <flux:button x-on:click.stop="
 							$wire.startAdding();
 							expanded = true;
 						"
-                        icon="plus" variant="ghost" size="xs" aria-label="Add tag" title="Add tag"
-                        class="opacity-0 group-hover/tag-group:opacity-100 focus:opacity-100" />
+                        icon="plus" variant="ghost" size="xs" aria-label="Add tag" title="Add tag" />
                     <flux:button x-on:click.stop="expanded = ! expanded" icon="chevron-down" variant="ghost"
                         size="xs" x-bind:aria-label="expanded ? 'Collapse tags' : 'Expand tags'"
                         x-bind:aria-expanded="expanded" x-bind:title="expanded ? 'Collapse tags' : 'Expand tags'"
@@ -190,8 +187,8 @@ new class extends Component
                         @endphp
                         <div wire:key="sidebar-tag-{{ $tag->id }}" class="max-w-full">
                             <x-ui.context-menu>
-                                <flux:badge as="button" type="button" size="sm" icon="tag-ph"
-                                    :color="$badgeColor" class="max-w-full cursor-pointer">
+                                <flux:badge as="button" type="button" icon="tag-ph" size="sm"
+                                    icon:variant="duotone" :color="$badgeColor" class="max-w-full cursor-pointer">
                                     <span class="truncate">{{ $tag->name }}</span>
                                 </flux:badge>
                                 <x-slot:menu>

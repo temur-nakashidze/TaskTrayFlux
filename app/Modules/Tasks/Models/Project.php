@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Modules\Tasks\Concerns\HasPosition;
 use App\Modules\Tasks\Contracts\HasTrays;
 use App\Modules\Tasks\Database\Factories\ProjectFactory;
-use App\Modules\Tasks\Enums\ProjectColor;
+use App\Modules\Shared\Enums\PaletteColor;
 use App\Modules\Tasks\Observers\ProjectObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -20,11 +20,16 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'name', 'icon', 'color', 'position'])]
+#[Fillable(['user_id', 'name', 'icon', 'color', 'position', 'show_shelves', 'show_workbench'])]
 #[ObservedBy([ProjectObserver::class])]
 #[UseFactory(ProjectFactory::class)]
 class Project extends Model implements HasTrays
 {
+    protected $attributes = [
+        'show_shelves' => true,
+        'show_workbench' => true,
+    ];
+
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
 
@@ -40,7 +45,9 @@ class Project extends Model implements HasTrays
     {
         return [
             'position' => 'integer',
-            'color' => ProjectColor::class,
+            'color' => PaletteColor::class,
+            'show_shelves' => 'boolean',
+            'show_workbench' => 'boolean',
         ];
     }
 
@@ -92,11 +99,4 @@ class Project extends Model implements HasTrays
         return $this->hasManyThrough(WorkbenchTask::class, Workbench::class);
     }
 
-    public function unsortedTray()
-    {
-        return $this->morphOne(Tray::class, 'trayable')->where(
-            'name',
-            'Unsorted',
-        );
-    }
 }

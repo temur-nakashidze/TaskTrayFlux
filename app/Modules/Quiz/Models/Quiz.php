@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Quiz\Models;
 
+use App\Modules\Quiz\Enums\AttemptStatus;
 use App\Modules\Quiz\Enums\QuizStatus;
 use App\Modules\Quiz\Factories\QuizFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /** @use HasFactory<QuizFactory> */
@@ -69,6 +71,18 @@ class Quiz extends Model
     public function attempts(): HasMany
     {
         return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function latestGradedAttempt(): HasOne
+    {
+        return $this->hasOne(QuizAttempt::class)
+            ->where('status', AttemptStatus::Graded->value)
+            ->latestOfMany('submitted_at');
+    }
+
+    public function latestAttempt(): HasOne
+    {
+        return $this->hasOne(QuizAttempt::class)->latestOfMany('started_at');
     }
 
     protected static function booted(): void

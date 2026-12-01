@@ -17,7 +17,10 @@ new class extends Component
     #[On('tray-deleted')]
     #[On('project-updated')]
     #[On('tasks-restored')]
-    public function refresh(): void {}
+    public function refresh(): void
+    {
+        $this->project->refresh();
+    }
 
     public function render()
     {
@@ -29,10 +32,14 @@ new class extends Component
 <div>
     <livewire:tasks::components.project.project-header :project="$this->project" />
     <div class="space-y-8">
-        <livewire:tasks::components.project.shelves :project="$this->project" />
+        @if ($this->project->show_shelves)
+            <livewire:tasks::components.project.shelves :project="$this->project" />
+        @endif
         <livewire:tasks::components.project.trays :owner="$this->project" />
     </div>
-    <livewire:tasks::components.project.shelves-trash />
+    @if ($this->project->show_shelves)
+        <livewire:tasks::components.project.shelves-trash />
+    @endif
     <livewire:tasks::components.project.trays-trash />
     <livewire:tasks::components.project.tray-trash />
 </div>

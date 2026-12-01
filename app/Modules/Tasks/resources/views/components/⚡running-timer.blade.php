@@ -13,7 +13,7 @@ new class extends Component
         return auth()->user()
             ->timeEntries()
             ->whereNull('ended_at')
-            ->with('task')
+            ->with('task.project')
             ->latest('started_at')
             ->first();
     }
@@ -76,13 +76,19 @@ new class extends Component
                 <span class="bg-accent relative inline-flex size-2.5 rounded-full"></span>
             </span>
 
-            <a
-                href="{{ route('workbench', $task->project_id) }}"
-                wire:navigate
-                class="max-w-64 truncate text-sm font-medium text-zinc-700 hover:underline dark:text-zinc-200"
-            >
-                {{ $task->title }}
-            </a>
+            @if ($task->project?->show_workbench)
+                <a
+                    href="{{ route('workbench', $task->project_id) }}"
+                    wire:navigate
+                    class="max-w-64 truncate text-sm font-medium text-zinc-700 hover:underline dark:text-zinc-200"
+                >
+                    {{ $task->title }}
+                </a>
+            @else
+                <span class="max-w-64 truncate text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                    {{ $task->title }}
+                </span>
+            @endif
 
             <flux:text class="font-mono" x-text="label"></flux:text>
 
